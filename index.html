@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#080b12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>EXANI-II · Simulacro Completo CENEVAL</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080b12;--bg2:#0e1220;--bg3:#141826;--card:#181d2e;--card2:#1e2438;
+  --b1:rgba(255,255,255,0.06);--b2:rgba(255,255,255,0.11);--b3:rgba(255,255,255,0.18);
+  --tx:#eef0f8;--tx2:#8892b0;--tx3:#4a5270;
+  --blue:#5b8fff;--blue2:#2d5ce8;--teal:#2dd4bf;--amber:#f59e0b;
+  --coral:#f87171;--purple:#a78bfa;--green:#4ade80;--pink:#f472b6;
+  --r:14px;--rs:8px;--rpill:999px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .6s .2s}
+#splash.out{opacity:0;pointer-events:none}
+.sp-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(2.4rem,10vw,4rem);letter-spacing:-.02em;text-align:center;line-height:1}
+.sp-logo span{color:var(--blue)}
+.sp-sub{font-size:13px;color:var(--tx3);letter-spacing:.1em;text-transform:uppercase}
+.sp-track{width:200px;height:2px;background:var(--bg3);border-radius:99px;overflow:hidden;margin-top:8px}
+.sp-fill{height:100%;background:linear-gradient(90deg,var(--blue2),var(--teal));border-radius:99px;width:0;animation:spload 1.8s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes spload{to{width:100%}}
+.sp-dots{display:flex;gap:6px;margin-top:4px}
+.sp-dots span{width:5px;height:5px;border-radius:50%;background:var(--b3);animation:dot .9s ease-in-out infinite}
+.sp-dots span:nth-child(2){animation-delay:.15s}
+.sp-dots span:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:1;transform:scale(1.4)}}
+
+/* APP */
+#app{display:none;flex-direction:column;min-height:100vh}
+#app.show{display:flex}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(8,11,18,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--b1)}
+.nav-wrap{max-width:960px;margin:0 auto;padding:0 14px;display:flex;align-items:center;gap:10px;height:52px}
+.nlogo{font-family:'Syne',sans-serif;font-weight:800;font-size:16px;letter-spacing:-.02em;color:var(--tx);white-space:nowrap;flex-shrink:0}
+.nlogo em{color:var(--blue);font-style:normal}
+.ntabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.ntabs::-webkit-scrollbar{display:none}
+.nt{padding:5px 13px;border-radius:var(--rpill);font-size:11.5px;font-weight:500;cursor:pointer;color:var(--tx2);white-space:nowrap;transition:all .15s;border:none;background:none;font-family:inherit}
+.nt.on{background:var(--blue2);color:#fff}
+.nt:hover:not(.on){color:var(--tx);background:var(--bg3)}
+
+/* MAIN */
+main{flex:1;max-width:960px;margin:0 auto;width:100%;padding:18px 14px 60px}
+.sec{display:none}
+.sec.on{display:block;animation:fu .3s ease}
+@keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── HOME ── */
+.hero{padding:28px 0 20px;text-align:center}
+.hero h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(1.7rem,6vw,2.8rem);line-height:1.1;letter-spacing:-.03em;margin-bottom:8px}
+.hero h1 em{color:var(--blue);font-style:normal}
+.hero p{font-size:13.5px;color:var(--tx2);max-width:460px;margin:0 auto 22px;line-height:1.65}
+.grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+@media(min-width:520px){.grid6{grid-template-columns:repeat(3,1fr)}}
+.mcard{background:var(--card);border:1px solid var(--b1);border-radius:var(--r);padding:14px 12px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.mcard::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 60%,rgba(255,255,255,.02));pointer-events:none}
+.mcard:hover{border-color:var(--b2);transform:translateY(-2px)}
+.mcard:active{transform:scale(.97)}
+.mc-icon{font-size:20px;margin-bottom:7px}
+.mc-name{font-size:12px;font-weight:600;color:var(--tx);margin-bottom:2px;font-family:'Syne',sans-serif;line-height:1.2}
+.mc-info{font-size:10px;color:var(--tx3)}
+.mc-rct{font-size:15px;font-weight:700;color:var(--blue);font-family:'Syne',sans-serif;margin-top:6px}
+.mc-bar{height:2px;background:var(--bg3);border-radius:99px;margin-top:8px}
+.mc-bfill{height:100%;border-radius:99px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:22px}
+.kpi{background:var(--card);border:1px solid var(--b1);border-radius:var(--rs);padding:12px 8px;text-align:center}
+.kpi-n{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--blue)}
+.kpi-l{font-size:10px;color:var(--tx3);margin-top:2px}
+.ctas{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn{padding:10px 20px;border-radius:var(--rpill);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s;font-family:inherit;letter-spacing:.01em}
+.btn-p{background:var(--blue2);color:#fff}
+.btn-p:hover{background:#3d6fff}
+.btn-o{background:transparent;color:var(--tx2);border:1px solid var(--b2)}
+.btn-o:hover{color:var(--tx);border-color:var(--b3)}
+.btn:active{transform:scale(.96)}
+
+/* ── GUIDE SECTION ── */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.sec-hdr h2{font-family:'Syne',sans-serif;font-size:19px;font-weight:700;letter-spacing:-.02em}
+.pills{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px}
+.pill{padding:5px 13px;border-radius:var(--rpill);font-size:11.5px;font-weight:500;cursor:pointer;border:1px solid var(--b2);color:var(--tx2);background:none;transition:all .15s;font-family:inherit;white-space:nowrap}
+.pill.on{color:#fff;border-color:transparent}
+.tcrd{background:var(--card);border:1px solid var(--b1);border-radius:var(--r);margin-bottom:9px;overflow:hidden}
+.thead{display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;user-select:none}
+.thead:hover{background:var(--card2)}
+.ticon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;font-family:'Syne',sans-serif}
+.ttxt{flex:1}.ttitle{font-size:13.5px;font-weight:600}.tmeta{font-size:10.5px;color:var(--tx3);margin-top:1px}
+.tchev{color:var(--tx3);font-size:9px;transition:transform .2s}
+.tchev.op{transform:rotate(180deg)}
+.tbody{display:none;padding:0 14px 14px;border-top:1px solid var(--b1)}
+.tbody.op{display:block}
+.stitle{font-size:9.5px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.07em;margin:12px 0 5px}
+.clist{list-style:none}
+.clist li{font-size:12.5px;color:var(--tx2);padding:4px 0 4px 13px;border-bottom:1px solid var(--b1);position:relative;line-height:1.5}
+.clist li:last-child{border:none}
+.clist li::before{content:'·';position:absolute;left:2px;color:var(--blue);font-size:17px;line-height:1.1}
+.fblk{background:var(--bg2);border-left:2px solid var(--blue);border-radius:0 7px 7px 0;padding:9px 12px;margin-top:9px}
+.flbl{font-size:9px;font-weight:600;color:var(--blue);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+.ftxt{font-family:'Courier New',monospace;font-size:11.5px;color:var(--tx2);line-height:1.9}
+.tip{background:rgba(74,222,128,.07);border:1px solid rgba(74,222,128,.18);border-radius:7px;padding:9px 12px;margin-top:9px;font-size:12px;color:var(--green);line-height:1.5}
+.tip b{font-weight:600;display:block;margin-bottom:2px;font-size:11px}
+
+/* ── EJERCICIOS ── */
+.ecrd{background:var(--card);border:1px solid var(--b1);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.ehead{display:flex;align-items:flex-start;gap:9px;padding:13px 14px}
+.enum{min-width:26px;height:26px;border-radius:7px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Syne',sans-serif}
+.eq{font-size:13px;font-weight:500;line-height:1.5;flex:1}
+.ebtn{font-size:10.5px;cursor:pointer;border:1px solid var(--b2);border-radius:var(--rpill);padding:4px 11px;white-space:nowrap;flex-shrink:0;color:var(--tx2);background:none;font-family:inherit;transition:all .15s}
+.ebtn:hover{color:var(--tx);border-color:var(--b3)}
+.ebody{display:none;border-top:1px solid var(--b1);padding:13px 14px}
+.ebody.op{display:block}
+.paso{margin-bottom:10px}
+.plbl{font-size:9.5px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.ptxt{font-size:12.5px;color:var(--tx2);line-height:1.6}
+.pf{font-family:'Courier New',monospace;font-size:11.5px;background:var(--bg2);padding:7px 11px;border-radius:7px;margin-top:5px;line-height:1.9;color:var(--tx2)}
+.abadge{display:inline-block;background:rgba(74,222,128,.1);color:var(--green);border:1px solid rgba(74,222,128,.22);border-radius:7px;padding:7px 13px;font-size:12.5px;font-weight:600;margin-top:7px}
+
+/* ── SIMULACRO ── */
+.qhdr{background:var(--card);border:1px solid var(--b1);border-radius:var(--r);padding:14px;margin-bottom:14px}
+.qmeta{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.qmv{font-family:'Syne',sans-serif;font-size:18px;font-weight:700}
+.qml{font-size:10px;color:var(--tx3);margin-top:1px}
+.qpbar{height:4px;background:var(--bg3);border-radius:99px;overflow:hidden;margin-top:12px}
+.qpfill{height:100%;background:linear-gradient(90deg,var(--blue2),var(--teal));border-radius:99px;transition:width .4s ease}
+.qcrd{background:var(--card);border:1px solid var(--b1);border-radius:var(--r);margin-bottom:10px;padding:14px}
+.qtag{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.qnum{font-size:10.5px;color:var(--tx3);font-weight:500}
+.qbadge{font-size:9.5px;font-weight:600;padding:2px 8px;border-radius:var(--rpill)}
+.qtxt{font-size:13.5px;font-weight:500;line-height:1.55;margin-bottom:11px;color:var(--tx)}
+.qtxt .passage{font-size:12.5px;font-style:italic;color:var(--tx2);border-left:2px solid var(--b3);padding:8px 12px;border-radius:0 7px 7px 0;background:var(--bg2);margin-bottom:10px;display:block;line-height:1.7}
+.opts{display:flex;flex-direction:column;gap:5px}
+.opt{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border-radius:9px;border:1px solid var(--b1);cursor:pointer;font-size:12.5px;color:var(--tx2);transition:all .12s;line-height:1.45}
+.opt:hover:not(.disabled){border-color:var(--b2);color:var(--tx);background:var(--card2)}
+.ol{min-width:22px;height:22px;border-radius:50%;border:1px solid var(--b2);display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:600;flex-shrink:0;color:var(--tx3);margin-top:1px}
+.opt.sel{border-color:var(--blue);color:var(--tx)}
+.opt.sel .ol{background:var(--blue2);color:#fff;border-color:var(--blue2)}
+.opt.ok{border-color:var(--green);background:rgba(74,222,128,.07);color:var(--green)}
+.opt.ok .ol{background:var(--green);color:#000;border-color:var(--green)}
+.opt.ng{border-color:var(--coral);background:rgba(248,113,113,.07);color:var(--coral)}
+.opt.ng .ol{background:var(--coral);color:#fff;border-color:var(--coral)}
+.opt.shw{border-color:var(--green);background:rgba(74,222,128,.05)}
+.opt.shw .ol{background:var(--green);color:#000;border-color:var(--green)}
+.opt.disabled{cursor:default}
+.expl{display:none;margin-top:9px;background:var(--bg2);border-radius:7px;padding:9px 11px;font-size:11.5px;color:var(--tx2);line-height:1.65;border-left:2px solid var(--blue)}
+.expl.op{display:block}
+.qactions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+
+/* RESULT OVERLAY */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;align-items:center;justify-content:center;padding:16px}
+.overlay.op{display:flex}
+.rmodal{background:var(--card);border:1px solid var(--b2);border-radius:20px;padding:28px 20px;text-align:center;max-width:360px;width:100%;animation:pop .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{transform:scale(.75);opacity:0}to{transform:scale(1);opacity:1}}
+.remoji{font-size:48px;margin-bottom:10px}
+.rscore{font-family:'Syne',sans-serif;font-size:44px;font-weight:800;letter-spacing:-.03em;margin-bottom:2px}
+.rpct{font-size:13px;color:var(--tx2);margin-bottom:10px}
+.rbar{height:7px;background:var(--bg3);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.rbfill{height:100%;border-radius:99px;transition:width 1s ease}
+.rbreakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.rbox{background:var(--bg2);border-radius:8px;padding:9px}
+.rbn{font-family:'Syne',sans-serif;font-size:17px;font-weight:700}
+.rbl{font-size:10px;color:var(--tx3);margin-top:1px}
+.rmsg{font-size:12.5px;color:var(--tx2);line-height:1.6;margin-bottom:18px}
+.rmodule-list{text-align:left;margin-bottom:16px;border:1px solid var(--b1);border-radius:9px;overflow:hidden}
+.rmod-row{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;font-size:12px;border-bottom:1px solid var(--b1)}
+.rmod-row:last-child{border:none}
+.rmod-name{color:var(--tx2)}
+.rmod-score{font-weight:600}
+
+/* FORMULAS */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.fcrd{background:var(--card);border:1px solid var(--b1);border-radius:var(--r);padding:14px}
+.fctitle{font-size:12.5px;font-weight:600;margin-bottom:9px;display:flex;align-items:center;gap:6px;font-family:'Syne',sans-serif}
+.fcicon{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.flist{list-style:none}
+.flist li{font-size:11.5px;color:var(--tx2);padding:3.5px 0;border-bottom:1px solid var(--b1);line-height:1.6}
+.flist li:last-child{border:none}
+.flist li b{color:var(--blue);font-family:'Syne',sans-serif;font-size:9.5px;font-weight:600;display:block;margin-bottom:1px}
+.flist li code{font-family:'Courier New',monospace;font-size:11px}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:99px}
+
+/* MOBILE */
+@media(max-width:400px){
+  .grid6{grid-template-columns:repeat(2,1fr)}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .nlogo{font-size:14px}
+}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="sp-logo">EXANI<span>·II</span></div>
+  <div class="sp-sub">Simulacro Completo CENEVAL · 168 reactivos</div>
+  <div class="sp-track"><div class="sp-fill"></div></div>
+  <div class="sp-dots"><span></span><span></span><span></span></div>
+</div>
+
+<div id="app">
+<nav>
+  <div class="nav-wrap">
+    <div class="nlogo">EXANI<em>·II</em></div>
+    <div class="ntabs">
+      <button class="nt on" onclick="go('home')">Inicio</button>
+      <button class="nt" onclick="go('guia')">Guía</button>
+      <button class="nt" onclick="go('ejercicios')">Ejercicios</button>
+      <button class="nt" onclick="go('simulacro')">Simulacro</button>
+      <button class="nt" onclick="go('formulas')">Fórmulas</button>
+    </div>
+  </div>
+</nav>
+<main>
+
+<!-- HOME -->
+<div class="sec on" id="home">
+  <div class="hero">
+    <h1>Guía Completa<br><em>EXANI·II</em></h1>
+    <p>Los 168 reactivos del examen CENEVAL organizados por módulo, con teoría, ejercicios resueltos y simulacro interactivo.</p>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-n">168</div><div class="kpi-l">Reactivos totales</div></div>
+    <div class="kpi"><div class="kpi-n">6</div><div class="kpi-l">Módulos</div></div>
+    <div class="kpi"><div class="kpi-n">60+</div><div class="kpi-l">Ejercicios</div></div>
+    <div class="kpi"><div class="kpi-n">100%</div><div class="kpi-l">Sin internet</div></div>
+  </div>
+  <div class="grid6">
+    <div class="mcard" onclick="goGuia('disc1')">
+      <div class="mc-icon">🔢</div>
+      <div class="mc-name">MODULO 1</div>
+      <div class="mc-info">Aritmética</div>
+      <div class="mc-rct">24</div>
+      <div class="mc-bar"><div class="mc-bfill" style="background:var(--blue);width:100%"></div></div>
+    </div>
+    <div class="mcard" onclick="goGuia('disc2')">
+      <div class="mc-icon">⚡</div>
+      <div class="mc-name">MODULO 2</div>
+      <div class="mc-info">Física</div>
+      <div class="mc-rct">24</div>
+      <div class="mc-bar"><div class="mc-bfill" style="background:var(--teal);width:100%"></div></div>
+    </div>
+    <div class="mcard" onclick="goGuia('clect')">
+      <div class="mc-icon">📖</div>
+      <div class="mc-name">Comprensión Lectora</div>
+      <div class="mc-info">Textos · Inferencia</div>
+      <div class="mc-rct">30</div>
+      <div class="mc-bar"><div class="mc-bfill" style="background:var(--amber);width:100%"></div></div>
+    </div>
+    <div class="mcard" onclick="goGuia('rind')">
+      <div class="mc-icon">✍️</div>
+      <div class="mc-name">Redacción Indirecta</div>
+      <div class="mc-info">Gramática · Ortografía</div>
+      <div class="mc-rct">30</div>
+      <div class="mc-bar"><div class="mc-bfill" style="background:var(--pink);width:100%"></div></div>
+    </div>
+    <div class="mcard" onclick="goGuia('pmat')">
+      <div class="mc-icon">📐</div>
+      <div class="mc-name">Pensamiento Matemático</div>
+      <div class="mc-info">Álgebra · Geom. · Prob.</div>
+      <div class="mc-rct">30</div>
+      <div class="mc-bar"><div class="mc-bfill" style="background:var(--purple);width:100%"></div></div>
+    </div>
+    <div class="mcard" onclick="goGuia('ingles')">
+      <div class="mc-icon">🌐</div>
+      <div class="mc-name">Inglés</div>
+      <div class="mc-info">Lengua extranjera</div>
+      <div class="mc-rct">30</div>
+      <div class="mc-bar"><div class="mc-bfill" style="background:var(--coral);width:100%"></div></div>
+    </div>
+  </div>
+  <div class="ctas">
+    <button class="btn btn-p" onclick="go('simulacro')">Iniciar Simulacro</button>
+    <button class="btn btn-o" onclick="go('formulas')">Hoja de Fórmulas</button>
+  </div>
+</div>
+
+<!-- GUÍA -->
+<div class="sec" id="guia">
+  <div class="sec-hdr"><h2>Guía de Estudio</h2></div>
+  <div class="pills" id="gpills">
+    <button class="pill on" onclick="setGuia('disc1',this)">Disciplinar 1</button>
+    <button class="pill" onclick="setGuia('disc2',this)">Disciplinar 2</button>
+    <button class="pill" onclick="setGuia('clect',this)">Comp. Lectora</button>
+    <button class="pill" onclick="setGuia('rind',this)">Redacción</button>
+    <button class="pill" onclick="setGuia('pmat',this)">Pens. Matemático</button>
+    <button class="pill" onclick="setGuia('ingles',this)">Inglés</button>
+  </div>
+  <div id="guia-body"></div>
+</div>
+
+<!-- EJERCICIOS -->
+<div class="sec" id="ejercicios">
+  <div class="sec-hdr"><h2>Ejercicios Resueltos</h2></div>
+  <div class="pills" id="epills">
+    <button class="pill on" onclick="setEj('all',this)">Todos</button>
+    <button class="pill" onclick="setEj('disc1',this)">Disciplinar 1</button>
+    <button class="pill" onclick="setEj('disc2',this)">Disciplinar 2</button>
+    <button class="pill" onclick="setEj('clect',this)">Lectora</button>
+    <button class="pill" onclick="setEj('rind',this)">Redacción</button>
+    <button class="pill" onclick="setEj('pmat',this)">Mat.</button>
+    <button class="pill" onclick="setEj('ingles',this)">Inglés</button>
+  </div>
+  <div id="ej-body"></div>
+</div>
+
+<!-- SIMULACRO -->
+<div class="sec" id="simulacro">
+  <div class="sec-hdr"><h2>Simulacro CENEVAL</h2></div>
+  <div class="qhdr">
+    <div class="qmeta">
+      <div><div class="qmv" id="qa">0</div><div class="qml">Respondidas</div></div>
+      <div><div class="qmv" style="color:var(--green)" id="qc">0</div><div class="qml">Correctas</div></div>
+      <div><div class="qmv" style="color:var(--coral)" id="qw">0</div><div class="qml">Incorrectas</div></div>
+      <div><div class="qmv" id="qt">0</div><div class="qml">Total</div></div>
+    </div>
+    <div class="qpbar"><div class="qpfill" id="qp" style="width:0%"></div></div>
+  </div>
+  <div class="pills" id="qpills">
+    <button class="pill on" onclick="setQuiz('all',this)">Todos (168)</button>
+    <button class="pill" onclick="setQuiz('disc1',this)">Disciplinar 1 (24)</button>
+    <button class="pill" onclick="setQuiz('disc2',this)">Disciplinar 2 (24)</button>
+    <button class="pill" onclick="setQuiz('clect',this)">Lectora (30)</button>
+    <button class="pill" onclick="setQuiz('rind',this)">Redacción (30)</button>
+    <button class="pill" onclick="setQuiz('pmat',this)">Mat. (30)</button>
+    <button class="pill" onclick="setQuiz('ingles',this)">Inglés (30)</button>
+  </div>
+  <div id="quiz-body"></div>
+  <div class="qactions">
+    <button class="btn btn-o" onclick="resetQ()">Reiniciar</button>
+    <button class="btn btn-p" onclick="submitQ()">Ver Resultados</button>
+  </div>
+</div>
+
+<!-- FÓRMULAS -->
+<div class="sec" id="formulas">
+  <div class="sec-hdr"><h2>Hoja de Fórmulas</h2></div>
+  <div class="fgrid" id="fgrid"></div>
+</div>
+
+</main>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeOverlay(event)">
+  <div class="rmodal">
+    <div class="remoji" id="re">🎉</div>
+    <div class="rscore" id="rs"></div>
+    <div class="rpct" id="rp"></div>
+    <div class="rbar"><div class="rbfill" id="rbf"></div></div>
+    <div class="rbreakdown">
+      <div class="rbox"><div class="rbn" style="color:var(--green)" id="rb-c">0</div><div class="rbl">Correctas</div></div>
+      <div class="rbox"><div class="rbn" style="color:var(--coral)" id="rb-w">0</div><div class="rbl">Incorrectas</div></div>
+      <div class="rbox"><div class="rbn" style="color:var(--tx2)" id="rb-s">0</div><div class="rbl">Sin resp.</div></div>
+    </div>
+    <div class="rmodule-list" id="rmod-list"></div>
+    <div class="rmsg" id="rmsg"></div>
+    <button class="btn btn-p" style="width:100%" onclick="resetQ();closeOverlay()">Intentar de nuevo</button>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════
+   DATOS — GUÍA COMPLETA
+════════════════════════════════════════════════ */
+const GUIDE = {
+  disc1:{
+    label:'Conocimientos Disciplinares 1 — Aritmética',color:'var(--blue)',bg:'rgba(91,143,255,.12)',
+    topics:[
+      {icon:'N',title:'Números y operaciones básicas',meta:'Enteros · Racionales · Jerarquía',
+       concepts:['Números naturales, enteros, racionales e irracionales','Jerarquía de operaciones (PEMDAS/BODMAS)','Valor absoluto y números opuestos','Múltiplos, divisores, MCM y MCD','Criterios de divisibilidad: 2, 3, 5, 7, 9, 11','Números primos y compuestos'],
+       formula:'MCM(a,b) = (a×b) / MCD(a,b)\nEuclides: MCD(a,b) = MCD(b, a mod b)',
+       tip:'Revisa operaciones con enteros negativos y la jerarquía con paréntesis — son errores frecuentes.'},
+      {icon:'F',title:'Fracciones y decimales',meta:'Operaciones · Conversiones · Orden',
+       concepts:['Fracciones propias, impropias y mixtas','Suma, resta, multiplicación y división de fracciones','Conversión fracción ↔ decimal ↔ porcentaje','Fracciones equivalentes y simplificación','Comparación y orden de fracciones'],
+       formula:'a/b + c/d = (ad+bc)/bd\na/b × c/d = ac/bd\na/b ÷ c/d = ad/bc'},
+      {icon:'%',title:'Porcentajes, razones y proporciones',meta:'Regla de tres · Interés · Reparto',
+       concepts:['Porcentaje de aumento y disminución','Razón y proporción directa e inversa','Regla de tres simple y compuesta','Reparto proporcional','Interés simple: I = Crt','Porcentaje de error y aproximación'],
+       formula:'%X = (parte/total)×100\nAum: nuevo = orig×(1+r/100)\nDism: nuevo = orig×(1−r/100)\nI simple = C×r×t',
+       tip:'Problemas de descuentos, comisiones e incrementos son los más frecuentes en este módulo.'},
+      {icon:'P',title:'Potencias, raíces y notación científica',meta:'Leyes · Exponentes · Científica',
+       concepts:['Potencias de base entera y fraccionaria','7 leyes de los exponentes','Raíz cuadrada y cúbica exactas y aproximadas','Notación científica y operaciones','Exponentes negativos y fraccionarios','Radicales y su simplificación'],
+       formula:'aⁿ×aᵐ=aⁿ⁺ᵐ  (aⁿ)ᵐ=aⁿˣᵐ\naⁿ/aᵐ=aⁿ⁻ᵐ  (ab)ⁿ=aⁿbⁿ\na⁻ⁿ=1/aⁿ  a^(1/n)=ⁿ√a'},
+      {icon:'R',title:'Razonamiento numérico y problemas',meta:'Edades · Trabajo · Velocidad · Mezclas',
+       concepts:['Sucesiones numéricas y series','Problemas de edades','Mezclas y aleaciones','Trabajo y tiempo (productividad)','Distancia, velocidad y tiempo','Problemas de reparto y distribución'],
+       formula:'d = v×t\nTrabajo: 1/t₁ + 1/t₂ = 1/T\nMezcla: C₁V₁ + C₂V₂ = Cf(V₁+V₂)',
+       tip:'Lee el problema completo, identifica la incógnita y plantea la ecuación antes de calcular.'},
+      {icon:'S',title:'Estadística y probabilidad básica',meta:'Tendencia central · Dispersión · Prob.',
+       concepts:['Media aritmética, mediana y moda','Rango y desviación estándar básica','Interpretación de gráficas estadísticas','Probabilidad clásica y frecuentista','Eventos mutuamente excluyentes','Tabla de frecuencias y diagrama de caja'],
+       formula:'Media = Σxᵢ/n\nMediana = valor central ordenado\nP(A) = casos favorables/total\nP(A∪B)=P(A)+P(B)−P(A∩B)'}
+    ]
+  },
+  disc2:{
+    label:'Conocimientos Disciplinares 2 — Física',color:'var(--teal)',bg:'rgba(45,212,191,.10)',
+    topics:[
+      {icon:'M',title:'Cinemática: movimiento y descripción',meta:'MRU · MRUA · Caída libre · Parabólico',
+       concepts:['Movimiento rectilíneo uniforme (MRU): v = cte','Movimiento uniformemente acelerado (MRUA)','Caída libre y tiro vertical (a = g)','Movimiento parabólico (tiro oblicuo)','Posición, velocidad instantánea y promedio','Gráficas x-t, v-t y a-t'],
+       formula:'v = v₀ + at\nx = v₀t + ½at²\nv² = v₀² + 2ax\nCaída: g ≈ 9.8 m/s²',
+       tip:'Cada problema cinemático tiene 5 variables (v₀, v, a, t, x). Con 3 datos usas las ecuaciones.'},
+      {icon:'F',title:'Dinámica: fuerzas y leyes de Newton',meta:'1ª · 2ª · 3ª Ley · Fricción · Peso',
+       concepts:['1ª Ley: inercia (Fnet=0 → a=0)','2ª Ley: F = ma (fuerza neta)','3ª Ley: acción y reacción','Peso P = mg y fuerza normal','Fricción estática y cinética: f = μN','Diagramas de cuerpo libre','Plano inclinado y sistema de poleas'],
+       formula:'F = ma  (2ª Ley)\nPeso = mg  (g≈9.8 m/s²)\nFricción = μN\nFnet = ΣF',
+       tip:'Siempre dibuja el diagrama de cuerpo libre antes de plantear ecuaciones.'},
+      {icon:'E',title:'Energía, trabajo y potencia',meta:'Conservación · Potencia · Rendimiento',
+       concepts:['Trabajo mecánico W = F·d·cosθ','Energía cinética Ec = ½mv²','Energía potencial gravitacional Ep = mgh','Principio de conservación de energía mecánica','Potencia P = W/t','Rendimiento η = E_útil/E_total','Energía elástica ½kx²'],
+       formula:'W = Fd·cos(θ) [J]\nEc = ½mv²\nEp = mgh\nP = W/t [W]\nη = (E_útil/E_total)×100%',
+       tip:'En problemas de conservación: Ec₁ + Ep₁ = Ec₂ + Ep₂ (sin fricción).'},
+      {icon:'T',title:'Termodinámica',meta:'Temperatura · Calor · Cambios de fase · Leyes',
+       concepts:['Escalas de temperatura: °C, K, °F y conversiones','Calor como transferencia de energía','Calor específico y capacidad calorífica','Cambios de fase: calor latente de fusión y vaporización','Primera ley de la termodinámica: ΔU = Q − W','Conducción, convección y radiación térmica'],
+       formula:'K = °C + 273.15\n°F = (9/5)°C + 32\nQ = m·c·ΔT\nQ = m·L (cambio de fase)\nΔU = Q − W'},
+      {icon:'⚡',title:'Electricidad y magnetismo',meta:'Coulomb · Ohm · Circuitos · Potencia',
+       concepts:['Carga eléctrica y Ley de Coulomb','Campo eléctrico y diferencia de potencial','Corriente eléctrica e intensidad (I = q/t)','Ley de Ohm: V = IR','Circuitos en serie y paralelo','Potencia eléctrica: P = VI = I²R = V²/R','Campo magnético y fuerza magnética'],
+       formula:'V = I·R (Ley de Ohm)\nP = V·I = I²R = V²/R\nSerie: R_t = R₁+R₂+...\nParalelo: 1/R_t = 1/R₁+1/R₂',
+       tip:'Circuitos mixtos: simplifica de adentro hacia afuera, calculando R equivalentes.'},
+      {icon:'~',title:'Ondas, óptica y física moderna',meta:'Sonido · Luz · Reflexión · Átomo',
+       concepts:['Propiedades de ondas: f, λ, T, A, v','Ondas transversales y longitudinales','Velocidad del sonido (~340 m/s en aire)','Reflexión y refracción de la luz (Snell)','Lentes convergentes y divergentes','Modelo atómico y estructura del núcleo','Tipos de radiación: α, β, γ'],
+       formula:'v = f×λ   T = 1/f\nSonido ≈ 340 m/s\nLuz: c ≈ 3×10⁸ m/s\nSnell: n₁·sen(θ₁) = n₂·sen(θ₂)'}
+    ]
+  },
+  clect:{
+    label:'Comprensión Lectora',color:'var(--amber)',bg:'rgba(245,158,11,.10)',
+    topics:[
+      {icon:'L',title:'Lectura e interpretación de textos',meta:'Ideas · Propósito · Estructura',
+       concepts:['Identificación de idea principal e ideas secundarias','Propósito comunicativo del autor (informar, argumentar, persuadir)','Estructura del texto: introducción, desarrollo, conclusión','Tipos de texto: expositivo, argumentativo, narrativo, descriptivo','Diferencia entre hecho y opinión'],
+       tip:'Lee el texto completo una vez antes de responder. Las respuestas siempre se apoyan en lo que dice el texto.'},
+      {icon:'I',title:'Inferencias y comprensión profunda',meta:'Deducciones · Implícito · Contexto',
+       concepts:['Inferencias directas e indirectas','Significado de palabras por contexto','Deducciones a partir de información implícita','Relaciones de causa-efecto en el texto','Tono y actitud del autor','Identificación del tema vs. el asunto'],
+       tip:'Las preguntas de inferencia te piden lo que el texto implica, no solo lo que dice. Busca evidencia textual.'},
+      {icon:'A',title:'Análisis de argumentos',meta:'Premisas · Conclusiones · Falacias',
+       concepts:['Identificación de premisas y conclusiones','Solidez de los argumentos','Evidencia y datos que apoyan una tesis','Falacias argumentativas básicas','Textos de opinión y ensayo','Relación entre párrafos y cohesión global'],
+       tip:'En textos argumentativos, localiza la tesis y los argumentos que la sostienen.'},
+      {icon:'T',title:'Textos funcionales y especializados',meta:'Gráficas · Tablas · Manuales',
+       concepts:['Interpretación de gráficas y tablas dentro de textos','Textos periodísticos, científicos y literarios','Lectura de documentos administrativos','Señales discursivas (sin embargo, por tanto, además)','Coherencia y cohesión textual','Resumen y síntesis de información'],
+       tip:'Combina la lectura del texto con la lectura de gráficas o tablas que lo acompañan.'},
+      {icon:'V',title:'Vocabulario y léxico en contexto',meta:'Sinónimos · Antónimos · Campos semánticos',
+       concepts:['Significado por contexto y por morfología','Sinónimos, antónimos y parónimos','Campos semánticos y familias de palabras','Tecnicismos y vocabulario especializado','Polisemia y homonimia','Registro formal e informal del lenguaje']}
+    ]
+  },
+  rind:{
+    label:'Redacción Indirecta',color:'var(--pink)',bg:'rgba(244,114,182,.10)',
+    topics:[
+      {icon:'G',title:'Gramática y morfosintaxis',meta:'Categorías · Concordancia · Sintaxis',
+       concepts:['Categorías gramaticales: sustantivo, verbo, adjetivo, adverbio, pronombre','Concordancia de número y género','Estructura de la oración: sujeto, predicado, complementos','Oraciones simples, compuestas y subordinadas','Voz activa y voz pasiva','Uso correcto de pronombres (leísmo, laísmo, loísmo)'],
+       tip:'Las preguntas de redacción indirecta presentan un texto con error y piden identificarlo o corregirlo.'},
+      {icon:'O',title:'Ortografía y acentuación',meta:'Tildación · Signos · Homófonos · Mayúsculas',
+       concepts:['Reglas de acentuación: agudas, graves, esdrújulas, sobresdrújulas','Tilde diacrítica (sé/se, él/el, más/mas, tú/tu, té/te)','Uso de b/v, g/j/ge-gi, h, ll/y, c/s/z, x','Homófonos frecuentes: haber/a ver, hay/ahí/ay','Signos de puntuación: coma, punto, punto y coma, dos puntos','Uso de mayúsculas'],
+       tip:'Los homófonos y la tilde diacrítica son los temas más evaluados en este módulo.'},
+      {icon:'C',title:'Coherencia y cohesión textual',meta:'Conectores · Progresión · Párrafo',
+       concepts:['Conectores discursivos y su función (causa, consecuencia, contraste, adición)','Coherencia: unidad temática del párrafo','Cohesión: sustitución, elipsis, referencia y conectores','Progresión temática del texto','Estructura del párrafo: oración tópica y oraciones de desarrollo','Orden lógico y cronológico'],
+       tip:'Identifica el tipo de relación lógica (causa, contraste, adición) para elegir el conector correcto.'},
+      {icon:'R',title:'Redacción y estilo',meta:'Claridad · Precisión · Registro',
+       concepts:['Redundancias, pleonasmos y cacofonías','Ambigüedad y equívocos en la redacción','Economía del lenguaje: evitar palabras innecesarias','Registro lingüístico: formal, informal, técnico','Reformulación y paráfrasis','Normas de citación básicas'],
+       tip:'Elige siempre la opción más clara, precisa y sin errores ortográficos ni gramaticales.'},
+      {icon:'P',title:'Puntuación y ortotipografía',meta:'Coma · Punto · Comillas · Paréntesis',
+       concepts:['Usos de la coma (enumeración, vocativo, explicativa, condicional)','Punto final, punto seguido y punto y aparte','Uso de comillas, paréntesis y guiones','Puntuación en oraciones compuestas','Uso de mayúsculas tras signo de puntuación','Abreviaturas y siglas']}
+    ]
+  },
+  pmat:{
+    label:'Pensamiento Matemático',color:'var(--purple)',bg:'rgba(167,139,250,.10)',
+    topics:[
+      {icon:'A',title:'Álgebra',meta:'Ecuaciones · Polinomios · Sistemas · Factorización',
+       concepts:['Operaciones con polinomios','Productos notables y factorización','Ecuaciones lineales de primer grado','Ecuaciones cuadráticas (fórmula general)','Sistemas de ecuaciones 2×2 (sustitución, igualación, reducción)','Inecuaciones lineales y cuadráticas','Valor numérico de expresiones algebraicas'],
+       formula:'ax²+bx+c=0 → x=(−b±√(b²−4ac))/2a\nDif. cuadrados: a²−b²=(a+b)(a−b)\nTCP: (a±b)²=a²±2ab+b²\nProd. notable: (a+b)(a−b)=a²−b²'},
+      {icon:'G',title:'Geometría y trigonometría',meta:'Figuras · Áreas · Volúmenes · Razones trig.',
+       concepts:['Perímetro y área de figuras planas','Volumen de sólidos (cubo, cilindro, cono, esfera)','Triángulos: propiedades, congruencia y semejanza','Teorema de Pitágoras','Razones trigonométricas (sen, cos, tan) en triángulo rectángulo','Ley de senos y cosenos','Valores exactos: 30°, 45°, 60°'],
+       formula:'Pitágoras: c² = a² + b²\nÁrea triángulo = ½bh\nÁrea círculo = πr²\nVolumen cilindro = πr²h\nsen60°=√3/2  cos60°=1/2  tan60°=√3'},
+      {icon:'F',title:'Funciones y gráficas',meta:'Lineal · Cuadrática · Exponencial · Log.',
+       concepts:['Concepto de función, dominio y rango','Función lineal y su gráfica (pendiente, ordenada al origen)','Función cuadrática y parábola','Función exponencial y logarítmica','Composición de funciones','Traslaciones y transformaciones de gráficas','Lectura e interpretación de gráficas'],
+       formula:'Lineal: f(x) = mx + b\nCuadrática: f(x) = ax² + bx + c\nVértice: x = −b/2a\nExponencial: f(x) = aˣ\nLog: f(x) = log_a(x)'},
+      {icon:'P',title:'Probabilidad y conteo',meta:'Permutaciones · Combinaciones · Prob.',
+       concepts:['Principio multiplicativo del conteo','Permutaciones con y sin repetición','Combinaciones C(n,r)','Probabilidad clásica: P = favorables/total','Probabilidad condicional: P(A|B)','Regla de la suma y el producto','Distribución de probabilidad básica'],
+       formula:'P(n,r) = n!/(n−r)!\nC(n,r) = n!/(r!(n−r)!)\nP(A∪B) = P(A)+P(B)−P(A∩B)\nP(A∩B) = P(A)×P(B|A)'},
+      {icon:'GA',title:'Geometría analítica',meta:'Plano cartesiano · Recta · Cónicas',
+       concepts:['Plano cartesiano y coordenadas','Distancia entre dos puntos','Pendiente de una recta','Ecuación de la recta (pendiente-intersección)','Punto medio de un segmento','Ecuación de la circunferencia','Concepto de parábola con foco y directriz'],
+       formula:'d=√((x₂−x₁)²+(y₂−y₁)²)\nm=(y₂−y₁)/(x₂−x₁)\ny=mx+b\nPunto medio=((x₁+x₂)/2,(y₁+y₂)/2)\nCircunf: (x−h)²+(y−k)²=r²'},
+      {icon:'S',title:'Estadística inferencial',meta:'Muestras · Distribuciones · Tendencia',
+       concepts:['Tipos de muestreo (aleatorio, sistemático, estratificado)','Distribución de frecuencias y histogramas','Medidas de tendencia central y dispersión','Varianza y desviación estándar','Distribución normal: campana de Gauss','Interpretación de datos en contexto real']}
+    ]
+  },
+  ingles:{
+    label:'Inglés como Lengua Extranjera',color:'var(--coral)',bg:'rgba(248,113,113,.10)',
+    topics:[
+      {icon:'R',title:'Reading Comprehension',meta:'Vocabulary · Inference · Main idea',
+       concepts:['Identifying main idea and supporting details','Making inferences from context','Understanding purpose and tone of a text','Vocabulary in context (definitions, synonyms)','Scanning and skimming strategies','Understanding different text types (articles, ads, emails)'],
+       tip:'Read the questions BEFORE reading the passage. This helps you focus on what to look for.'},
+      {icon:'G',title:'Grammar in Use',meta:'Tenses · Modals · Conditionals · Passive',
+       concepts:['Present, past and future tenses (simple, continuous, perfect)','Modal verbs: can, could, must, should, might, would','Conditional sentences (0, 1st, 2nd, 3rd)','Passive voice (active → passive transformation)','Reported speech (direct → indirect)','Articles: a, an, the — and when to omit them'],
+       formula:'Passive: Subject + to be + past participle\n2nd Conditional: If + past simple, would + base verb\n3rd Conditional: If + past perfect, would have + past participle\nReported speech: say→said, will→would, can→could'},
+      {icon:'V',title:'Vocabulary & Lexis',meta:'Word families · Collocations · Phrasal verbs',
+       concepts:['Common word families (noun, verb, adjective, adverb forms)','Collocations: make/do, say/tell, have/take','Phrasal verbs in context (look up, give up, put off)','Academic and formal vocabulary','Prepositions of time, place and movement','False friends (Spanish-English)'],
+       tip:'Phrasal verbs and collocations are frequently tested. Learn them as chunks, not individual words.'},
+      {icon:'W',title:'Writing Conventions',meta:'Connectors · Punctuation · Register',
+       concepts:['Discourse connectors (however, therefore, moreover, although)','Formal vs. informal register in writing','Punctuation: commas, apostrophes, capitalization','Sentence structure: simple, compound, complex','Topic sentences and paragraph structure','Common writing errors: subject-verb agreement, pronoun reference'],
+       tip:'Connectors of contrast (however, although, on the other hand) and addition (moreover, furthermore) are very common.'},
+      {icon:'L',title:'Language Functions',meta:'Expressing · Agreeing · Describing',
+       concepts:['Expressing opinions and preferences','Agreeing and disagreeing politely','Making requests and offers','Describing people, places and processes','Asking for and giving information','Expressing cause, consequence and contrast']}
+    ]
+  }
+};
+</script>
+<script>
+/* ════════════════════════════════════════════════
+   EJERCICIOS RESUELTOS
+════════════════════════════════════════════════ */
+const EXERCISES = [
+  // DISCIPLINAR 1 — ARITMÉTICA
+  {area:'disc1',q:'Un artículo cuesta $480. Se aplica 15% de descuento y luego 10% de impuesto sobre el precio descontado. ¿Cuánto se paga?',
+   steps:[{l:'Calcular descuento',f:'480 × 0.15 = $72\nPrecio descontado = 480 − 72 = $408'},{l:'Aplicar impuesto al precio descontado',f:'408 × 0.10 = $40.80\nPrecio final = 408 + 40.80'}],ans:'$448.80'},
+  {area:'disc1',q:'Tres trabajadores pintan una casa en 12 días. ¿Cuántos días tardan 4 trabajadores al mismo ritmo?',
+   steps:[{l:'Relación inversa — calcular trabajo total',f:'Trabajo total = 3 × 12 = 36 días-hombre'},{l:'Dividir entre 4 trabajadores',f:'Días = 36 / 4 = 9 días'}],ans:'9 días'},
+  {area:'disc1',q:'Calcula: (3/4 + 1/6) ÷ (5/8 − 1/4)',
+   steps:[{l:'Numerador: 3/4 + 1/6',f:'MCM(4,6)=12 → 9/12 + 2/12 = 11/12'},{l:'Denominador: 5/8 − 1/4',f:'MCM(8,4)=8 → 5/8 − 2/8 = 3/8'},{l:'División de fracciones',f:'(11/12) ÷ (3/8) = (11/12) × (8/3) = 88/36 = 22/9'}],ans:'22/9 ≈ 2.44'},
+  {area:'disc1',q:'La edad de Ana es el doble de la de Beto. En 5 años, la suma de sus edades será 49. ¿Cuántos años tiene Ana ahora?',
+   steps:[{l:'Plantear variables',f:'Beto = x   Ana = 2x'},{l:'Ecuación con las edades en 5 años',f:'(2x+5) + (x+5) = 49\n3x + 10 = 49\n3x = 39 → x = 13'},{l:'Edad de Ana',f:'Ana = 2 × 13 = 26 años'}],ans:'26 años'},
+  {area:'disc1',q:'¿Cuál es el MCD y el MCM de 84 y 126?',
+   steps:[{l:'Factorizar ambos números',f:'84 = 2² × 3 × 7\n126 = 2 × 3² × 7'},{l:'MCD (menores exponentes de factores comunes)',f:'MCD = 2¹ × 3¹ × 7¹ = 42'},{l:'MCM (mayores exponentes)',f:'MCM = 2² × 3² × 7 = 4 × 9 × 7 = 252'}],ans:'MCD = 42  ·  MCM = 252'},
+  {area:'disc1',q:'Una mezcla tiene 30% de alcohol. ¿Cuántos litros de agua hay que agregar a 10 L de mezcla para que tenga 20% de alcohol?',
+   steps:[{l:'Cantidad de alcohol constante',f:'Alcohol = 10 × 0.30 = 3 L'},{l:'Plantear ecuación',f:'3 / (10 + x) = 0.20\n3 = 0.20(10 + x)\n15 = 10 + x → x = 5 L'}],ans:'5 litros de agua'},
+  // DISCIPLINAR 2 — FÍSICA
+  {area:'disc2',q:'Un auto parte del reposo y acelera a 4 m/s² durante 8 s. ¿Qué velocidad alcanza y qué distancia recorre?',
+   steps:[{l:'Datos',f:'v₀ = 0  a = 4 m/s²  t = 8 s'},{l:'Velocidad final',f:'v = v₀ + at = 0 + 4×8 = 32 m/s'},{l:'Distancia',f:'x = v₀t + ½at² = 0 + ½(4)(64) = 128 m'}],ans:'v = 32 m/s  |  x = 128 m'},
+  {area:'disc2',q:'Objeto de 5 kg cae desde 20 m de altura (g=10 m/s²). ¿Con qué velocidad llega al suelo?',
+   steps:[{l:'Por conservación de energía',f:'mgh = ½mv²\nv² = 2gh = 2×10×20 = 400'},{l:'Velocidad',f:'v = √400 = 20 m/s'}],ans:'v = 20 m/s'},
+  {area:'disc2',q:'R₁=6Ω y R₂=12Ω en paralelo, batería de 12V. ¿Cuál es la corriente total?',
+   steps:[{l:'Resistencia equivalente en paralelo',f:'1/R_t = 1/6 + 1/12 = 2/12 + 1/12 = 3/12\nR_t = 4 Ω'},{l:'Corriente total (Ley de Ohm)',f:'I = V/R_t = 12/4 = 3 A'},{l:'Verificación por ramas',f:'I₁ = 12/6 = 2A   I₂ = 12/12 = 1A   Total = 3A ✓'}],ans:'I = 3 A'},
+  {area:'disc2',q:'Se calientan 200 g de agua de 20°C a 80°C (c=4 200 J/kg·°C). ¿Cuánto calor se necesita?',
+   steps:[{l:'Datos',f:'m = 0.2 kg   ΔT = 80−20 = 60°C   c = 4200 J/kg·°C'},{l:'Aplicar Q = mcΔT',f:'Q = 0.2 × 4200 × 60 = 50 400 J'}],ans:'Q = 50 400 J = 50.4 kJ'},
+  {area:'disc2',q:'Una onda tiene f = 440 Hz y λ = 0.77 m. ¿Cuál es su velocidad?',
+   steps:[{l:'Ecuación de onda',f:'v = f × λ = 440 × 0.77 ≈ 338.8 m/s'},{l:'Interpretación',f:'Corresponde a la velocidad del sonido en aire (~340 m/s).\nEsta es la nota musical La (440 Hz).'}],ans:'v ≈ 339 m/s'},
+  // COMPRENSIÓN LECTORA
+  {area:'clect',q:'Lee: "El cambio climático no solo afecta la temperatura global, sino que también altera los patrones de lluvia, intensifica los fenómenos meteorológicos extremos y amenaza la biodiversidad." ¿Cuál es la idea principal?',
+   steps:[{l:'Identificar el tema',f:'Tema = cambio climático'},{l:'Idea principal',f:'La oración presenta múltiples consecuencias del cambio climático,\nno solo el aumento de temperatura.\nIdea principal: El cambio climático tiene múltiples efectos negativos.'}],ans:'Los múltiples efectos negativos del cambio climático'},
+  {area:'clect',q:'¿Qué significa la palabra "intensifica" en el contexto anterior?',
+   steps:[{l:'Analizar el contexto',f:'"intensifica los fenómenos meteorológicos extremos"\n→ los hace más fuertes/frecuentes'},{l:'Sinónimo en contexto',f:'intensificar = aumentar, agudizar, potenciar'}],ans:'Hace más fuertes/frecuentes los fenómenos'},
+  // REDACCIÓN INDIRECTA
+  {area:'rind',q:'Identifica el conector adecuado: "Estudió mucho toda la semana; ___, reprobó el examen."',
+   steps:[{l:'Identificar la relación lógica',f:'La segunda oración es inesperada dado lo dicho en la primera.\n→ Relación de contraste/adversativa'},{l:'Conector correcto',f:'Conectores adversativos: sin embargo, no obstante, a pesar de ello\n"sin embargo" es el más común en este contexto.'}],ans:'"sin embargo"'},
+  {area:'rind',q:'¿Cuál de estas palabras lleva tilde? a) examen  b) imagen  c) origen  d) joven',
+   steps:[{l:'Clasificar por acento prosódico',f:'examen → ex-A-men (grave, termina en n) → NO tilde\nimagen → i-MA-gen (grave, termina en n) → NO tilde\njoven → JO-ven (grave, termina en n) → NO tilde\norigen → O-ri-gen → la sílaba tónica es O → esdrújula'},{l:'Regla de esdrújulas',f:'Las palabras esdrújulas SIEMPRE llevan tilde.\nórigen → TILDE ✓'}],ans:'c) órigen (esdrújula)'},
+  // PENSAMIENTO MATEMÁTICO
+  {area:'pmat',q:'Resuelve: x² − 5x + 6 = 0',
+   steps:[{l:'Método de factorización',f:'Buscar dos números que sumen −5 y multipliquen 6\n→ −2 y −3: (−2)+(−3)=−5  y  (−2)×(−3)=6'},{l:'Factorizar',f:'(x − 2)(x − 3) = 0'},{l:'Soluciones',f:'x − 2 = 0 → x = 2\nx − 3 = 0 → x = 3'}],ans:'x = 2  y  x = 3'},
+  {area:'pmat',q:'¿Cuál es la pendiente de la recta que pasa por A(1, 2) y B(4, 8)?',
+   steps:[{l:'Fórmula de pendiente',f:'m = (y₂ − y₁) / (x₂ − x₁)'},{l:'Sustituir',f:'m = (8 − 2) / (4 − 1) = 6 / 3 = 2'}],ans:'m = 2'},
+  // INGLÉS
+  {area:'ingles',q:'Complete: "If I _____ (know) the answer, I would tell you." — What verb form goes in the blank?',
+   steps:[{l:'Identify the conditional type',f:'"would tell" in the main clause → 2nd Conditional\n2nd Conditional = hypothetical/unreal situation in the present'},{l:'Form of the 2nd Conditional',f:'If + Past Simple, would + base verb\nknow → knew'}],ans:'"knew" (past simple)'},
+  {area:'ingles',q:'Change to passive: "The teacher explained the lesson clearly."',
+   steps:[{l:'Identify subject, verb, object',f:'Subject: The teacher\nVerb: explained\nObject: the lesson'},{l:'Build passive voice',f:'Object → new subject\nVerb → to be (past) + past participle\nThe lesson was explained clearly (by the teacher)'}],ans:'"The lesson was explained clearly."'}
+];
+</script>
+<script>
+/* ════════════════════════════════════════════════
+   168 REACTIVOS DEL SIMULACRO
+════════════════════════════════════════════════ */
+const QUESTIONS = [
+// ── DISCIPLINAR 1 — ARITMÉTICA (24) ──
+{a:'disc1',q:'Si el 30% de un número es 90, ¿cuál es el 45% del mismo número?',o:['120','135','150','115'],c:1,e:'Número = 90/0.30 = 300. El 45% de 300 = 300×0.45 = 135.'},
+{a:'disc1',q:'Un producto se vende con 25% de ganancia sobre el costo. Si el precio de venta es $750, ¿cuánto costó?',o:['$550','$562.50','$600','$625'],c:2,e:'Precio_venta = costo × 1.25 → costo = 750/1.25 = $600.'},
+{a:'disc1',q:'¿Cuántos días tardan 6 obreros en hacer un trabajo que 4 obreros realizan en 18 días?',o:['10','12','13','15'],c:1,e:'Trabajo total = 4×18 = 72 días-hombre. 72÷6 = 12 días.'},
+{a:'disc1',q:'En una clase de 40 alumnos, 60% son mujeres. De ellas, 1/4 usan lentes. ¿Cuántas mujeres usan lentes?',o:['5','6','7','8'],c:1,e:'Mujeres = 40×0.60 = 24. Con lentes = 24×1/4 = 6.'},
+{a:'disc1',q:'La mediana de {3, 7, 2, 9, 5, 1, 8} es:',o:['4','5','6','7'],c:1,e:'Ordenados: 1,2,3,5,7,8,9. El valor central (4° de 7) es 5.'},
+{a:'disc1',q:'¿Cuál es el resultado de 2³ × 4² ÷ 2⁴?',o:['4','6','8','16'],c:2,e:'2³=8, 4²=16, 8×16=128, 128÷2⁴=128÷16=8.'},
+{a:'disc1',q:'Una mezcla tiene 30% de alcohol. ¿Cuántos litros de agua se agregan a 10 L para que tenga 20%?',o:['3','4','5','6'],c:2,e:'Alcohol fijo = 3 L. 3/(10+x) = 0.20 → x = 5 L.'},
+{a:'disc1',q:'Tres grifos llenan un tanque en 4, 6 y 12 horas respectivamente. Abiertos juntos, ¿en cuántas horas lo llenan?',o:['1.5 h','2 h','2.5 h','3 h'],c:1,e:'Tasas: 1/4+1/6+1/12 = 3/12+2/12+1/12 = 6/12 = 1/2. Tiempo = 2 horas.'},
+{a:'disc1',q:'¿Cuánto es (2/3)² × (3/4)?',o:['1/3','3/4','1/4','2/3'],c:0,e:'(2/3)² = 4/9. 4/9 × 3/4 = 12/36 = 1/3.'},
+{a:'disc1',q:'Un tren recorre 360 km en 4 horas. ¿A qué velocidad promedio va?',o:['80 km/h','85 km/h','90 km/h','95 km/h'],c:2,e:'v = d/t = 360/4 = 90 km/h.'},
+{a:'disc1',q:'Si a = 3 y b = −2, ¿cuánto es a² − 2ab + b²?',o:['1','13','25','7'],c:2,e:'(a−b)² = (3−(−2))² = 5² = 25.'},
+{a:'disc1',q:'¿Cuánto es el MCD de 48 y 72?',o:['12','16','24','36'],c:2,e:'48=2⁴×3, 72=2³×3². MCD=2³×3=24.'},
+{a:'disc1',q:'Una persona gana $12,000 mensuales y ahorra el 15%. ¿Cuánto ahorra al año?',o:['$18,000','$21,600','$24,000','$25,200'],c:1,e:'Ahorro mensual = 12000×0.15 = 1800. Anual = 1800×12 = $21,600.'},
+{a:'disc1',q:'¿Cuál es el 125% de 80?',o:['90','95','100','105'],c:2,e:'80 × 1.25 = 100.'},
+{a:'disc1',q:'En una sucesión 2, 6, 18, 54, … ¿cuál es el siguiente término?',o:['108','162','216','180'],c:1,e:'Razón = 3 (geométrica). 54×3 = 162.'},
+{a:'disc1',q:'¿Cuánto es √144 + ³√27?',o:['12','15','16','17'],c:1,e:'√144 = 12. ³√27 = 3. 12+3 = 15.'},
+{a:'disc1',q:'Dos números suman 85 y uno es 13 más que el otro. ¿Cuáles son?',o:['36 y 49','37 y 48','38 y 47','40 y 45'],c:0,e:'x+(x+13)=85 → 2x=72 → x=36. Los números son 36 y 49.'},
+{a:'disc1',q:'Si se reparten $4,500 en proporción 2:3:4, ¿cuánto recibe la parte mayor?',o:['$1,000','$1,500','$2,000','$2,500'],c:2,e:'Total partes = 9. Parte mayor = (4/9)×4500 = $2,000.'},
+{a:'disc1',q:'¿Cuánto es 0.025 × 400?',o:['0.1','1','10','100'],c:2,e:'0.025 × 400 = 10.'},
+{a:'disc1',q:'¿Cuál es el valor de x en 3x − 7 = 2x + 5?',o:['10','11','12','13'],c:2,e:'3x − 2x = 5 + 7 → x = 12.'},
+{a:'disc1',q:'La moda de {4, 7, 4, 9, 7, 4, 3, 7, 4} es:',o:['3','4','7','9'],c:1,e:'El 4 aparece 4 veces; el 7 aparece 3 veces. La moda es 4.'},
+{a:'disc1',q:'¿Cuánto es 5 × 10³ + 3 × 10² + 7 × 10⁰?',o:['537','5,307','5,037','53,007'],c:1,e:'5000 + 300 + 7 = 5,307.'},
+{a:'disc1',q:'¿Cuál es el área de un triángulo con base 12 cm y altura 9 cm?',o:['42 cm²','54 cm²','108 cm²','21 cm²'],c:1,e:'A = ½bh = ½×12×9 = 54 cm².'},
+{a:'disc1',q:'Un capital de $10,000 se invierte al 8% anual de interés simple. ¿Cuánto interés genera en 3 años?',o:['$2,000','$2,400','$2,800','$3,000'],c:1,e:'I = C×r×t = 10000×0.08×3 = $2,400.'},
+// ── DISCIPLINAR 2 — FÍSICA (24) ──
+{a:'disc2',q:'Un cuerpo cae libremente durante 3 s (g=10 m/s²). ¿Qué distancia recorre?',o:['30 m','40 m','45 m','60 m'],c:2,e:'x = ½gt² = ½×10×9 = 45 m.'},
+{a:'disc2',q:'Una fuerza de 60 N actúa sobre un objeto de 12 kg. ¿Cuál es la aceleración?',o:['4 m/s²','5 m/s²','6 m/s²','7 m/s²'],c:1,e:'F = ma → a = F/m = 60/12 = 5 m/s².'},
+{a:'disc2',q:'Objeto de 2 kg a 6 m/s. ¿Cuál es su energía cinética?',o:['12 J','24 J','36 J','72 J'],c:2,e:'Ec = ½mv² = ½×2×36 = 36 J.'},
+{a:'disc2',q:'Una resistencia de 30 Ω con corriente de 2 A. ¿Qué potencia disipa?',o:['15 W','60 W','120 W','240 W'],c:2,e:'P = I²R = 4×30 = 120 W.'},
+{a:'disc2',q:'Convierte 37°C a Kelvin:',o:['236 K','300 K','310 K','373 K'],c:2,e:'K = °C + 273 = 37 + 273 = 310 K.'},
+{a:'disc2',q:'Una onda tiene f=440 Hz y λ=0.77 m. ¿Cuál es su velocidad?',o:['300 m/s','339 m/s','440 m/s','550 m/s'],c:1,e:'v = f×λ = 440×0.77 ≈ 338.8 m/s ≈ 339 m/s.'},
+{a:'disc2',q:'Dos resistencias de 4 Ω cada una en serie. ¿Cuál es la resistencia total?',o:['2 Ω','4 Ω','8 Ω','16 Ω'],c:2,e:'En serie: R_t = 4+4 = 8 Ω.'},
+{a:'disc2',q:'Un objeto de 3 kg está a 10 m de altura (g=10 m/s²). ¿Cuánta energía potencial tiene?',o:['30 J','100 J','150 J','300 J'],c:3,e:'Ep = mgh = 3×10×10 = 300 J.'},
+{a:'disc2',q:'Se aplica una fuerza de 50 N y el objeto se desplaza 4 m en la misma dirección. ¿Cuánto trabajo se realizó?',o:['12.5 J','54 J','200 J','46 J'],c:2,e:'W = F×d×cos(0°) = 50×4×1 = 200 J.'},
+{a:'disc2',q:'¿Cuánto tiempo tarda en llegar al suelo un objeto que cae desde 80 m? (g=10 m/s²)',o:['2 s','4 s','6 s','8 s'],c:1,e:'80 = ½×10×t² → t² = 16 → t = 4 s.'},
+{a:'disc2',q:'La Ley de Ohm establece que la corriente en un circuito es:',o:['I = V×R','I = V/R','I = R/V','I = V+R'],c:1,e:'V = IR → I = V/R. La corriente es directamente proporcional al voltaje e inversamente a la resistencia.'},
+{a:'disc2',q:'¿Cuál es la velocidad de un auto que aceleró desde 0 a 30 m/s en 6 s?',o:['0.2 m/s²','5 m/s²','180 m/s²','36 m/s²'],c:1,e:'a = Δv/t = (30−0)/6 = 5 m/s².'},
+{a:'disc2',q:'Un gas se calienta de 27°C a 127°C. ¿En cuántos Kelvin aumentó su temperatura?',o:['60 K','100 K','127 K','154 K'],c:1,e:'ΔT en Kelvin = Δ°C = 127−27 = 100 K (el incremento es igual en ambas escalas).'},
+{a:'disc2',q:'¿Cuál es la 1ª Ley de Newton (Ley de Inercia)?',o:['F=ma','Todo cuerpo en reposo o MRU permanece así si la fuerza neta es cero','Acción y reacción son iguales y opuestas','La energía no se crea ni destruye'],c:1,e:'La 1ª Ley de Newton dice que un cuerpo mantiene su estado si la fuerza neta que actúa sobre él es cero.'},
+{a:'disc2',q:'Una máquina realiza 3 000 J de trabajo en 60 s. ¿Cuál es su potencia?',o:['20 W','50 W','500 W','180 W'],c:1,e:'P = W/t = 3000/60 = 50 W.'},
+{a:'disc2',q:'Una carga de 4 C pasa por un punto en 2 s. ¿Cuál es la corriente eléctrica?',o:['0.5 A','2 A','6 A','8 A'],c:1,e:'I = q/t = 4/2 = 2 A.'},
+{a:'disc2',q:'¿Qué tipo de onda es el sonido?',o:['Transversal','Longitudinal','Electromagnética','Estacionaria'],c:1,e:'El sonido es una onda mecánica longitudinal (la vibración es paralela a la propagación).'},
+{a:'disc2',q:'Se calientan 500 g de agua 10°C (c=4 200 J/kg·°C). ¿Cuánto calor se necesita?',o:['2 100 J','4 200 J','21 000 J','42 000 J'],c:2,e:'Q = mcΔT = 0.5×4200×10 = 21 000 J.'},
+{a:'disc2',q:'Si la velocidad de la luz en el vacío es 3×10⁸ m/s y la frecuencia de una onda es 6×10¹⁴ Hz, ¿cuál es su longitud de onda?',o:['5×10⁻⁷ m','5×10⁻⁶ m','2×10²² m','1.8×10²³ m'],c:0,e:'λ = v/f = (3×10⁸)/(6×10¹⁴) = 5×10⁻⁷ m (luz visible, verde).'},
+{a:'disc2',q:'Un auto va a 72 km/h. ¿A cuántos m/s equivale?',o:['10 m/s','20 m/s','25 m/s','72 m/s'],c:1,e:'72 km/h × (1000 m/km) / (3600 s/h) = 20 m/s.'},
+{a:'disc2',q:'¿Qué ley explica que una batería de 9 V con resistencia total de 3 Ω produce 3 A?',o:['Ley de Faraday','Ley de Ohm','Ley de Coulomb','2ª Ley de Newton'],c:1,e:'V = IR → I = V/R = 9/3 = 3 A. Es la Ley de Ohm.'},
+{a:'disc2',q:'Un objeto en movimiento tiene Ec=200 J y masa de 4 kg. ¿A qué velocidad va?',o:['5 m/s','10 m/s','50 m/s','100 m/s'],c:1,e:'200 = ½×4×v² → v² = 100 → v = 10 m/s.'},
+{a:'disc2',q:'¿Cuál es el período de una onda con frecuencia de 50 Hz?',o:['0.002 s','0.02 s','0.2 s','2 s'],c:1,e:'T = 1/f = 1/50 = 0.02 s.'},
+{a:'disc2',q:'Dos cargas positivas se acercan entre sí. La fuerza entre ellas es:',o:['Atractiva y aumenta','Repulsiva y aumenta','Atractiva y disminuye','Repulsiva y disminuye'],c:1,e:'Cargas del mismo signo se repelen (Ley de Coulomb). Al acercarse, la distancia disminuye y la fuerza aumenta (F ∝ 1/r²).'},
+// ── COMPRENSIÓN LECTORA (30) ──
+{a:'clect',q:'Texto: "El plástico tarda entre 100 y 1000 años en descomponerse. Cada año se producen 380 millones de toneladas, de las cuales solo el 9% se recicla." ¿Cuál es la idea principal?',o:['El plástico se recicla poco','El plástico contamina por su lenta degradación y bajo reciclaje','Solo el 9% del plástico es útil','El plástico dura 1000 años siempre'],c:1,e:'El texto combina la lenta degradación y el bajo reciclaje para mostrar el problema de contaminación.'},
+{a:'clect',q:'En el texto anterior, ¿qué función tiene el dato "380 millones de toneladas"?',o:['Explicar cómo se produce el plástico','Dar un ejemplo de reciclaje','Evidenciar la magnitud del problema','Contradecir la idea principal'],c:2,e:'El dato estadístico sirve como evidencia para dimensionar el problema de producción de plástico.'},
+{a:'clect',q:'¿Qué significa "degradarse" en el contexto del texto sobre el plástico?',o:['Producirse','Descomponerse o deteriorarse','Reciclarse','Exportarse'],c:1,e:'En contexto científico, degradarse significa descomponerse o romperse en partes más simples.'},
+{a:'clect',q:'Texto: "A pesar de los avances médicos, enfermedades como la diabetes tipo 2 siguen aumentando. Se atribuye esto principalmente a cambios en los hábitos alimenticios y el sedentarismo." ¿Qué relación hay entre las dos oraciones?',o:['Comparación','Causa-efecto','Contraste','Secuencia temporal'],c:1,e:'La segunda oración explica la causa (hábitos y sedentarismo) del fenómeno descrito en la primera.'},
+{a:'clect',q:'En el texto anterior, ¿cuál es el propósito del autor?',o:['Persuadir al lector de hacer ejercicio','Informar sobre causas del aumento de diabetes tipo 2','Criticar a los médicos','Describir síntomas de la diabetes'],c:1,e:'El texto tiene propósito informativo: explica un fenómeno y sus causas sin dar opinión explícita.'},
+{a:'clect',q:'Texto: "Las abejas polizan el 75% de los cultivos alimentarios mundiales. Su desaparición sería catastrófica." ¿Qué infiere el lector?',o:['Las abejas son peligrosas','Sin abejas habría escasez de alimentos','El 25% de cultivos no necesita polinización','Las abejas ya desaparecieron'],c:1,e:'Si polinizan el 75% de cultivos y su desaparición sería catastrófica, se infiere que habría una grave escasez alimentaria.'},
+{a:'clect',q:'¿Qué función cumple la conjunción "aunque" en: "Aunque llueva, iré al partido"?',o:['Indica causa','Indica consecuencia','Indica contraste o concesión','Indica tiempo'],c:2,e:'"Aunque" introduce una oración concesiva que señala que algo ocurrirá a pesar del obstáculo.'},
+{a:'clect',q:'Texto: "La lectura es el sol de la mente." ¿Qué figura retórica se usa?',o:['Hipérbole','Símil','Metáfora','Personificación'],c:2,e:'Es una metáfora: identifica directamente la lectura con el sol (sin usar "como").'},
+{a:'clect',q:'¿Cuál es la diferencia entre un texto expositivo y uno argumentativo?',o:['El expositivo usa datos; el argumentativo no','El expositivo informa; el argumentativo busca convencer','El expositivo es más largo','El argumentativo tiene introducción y el expositivo no'],c:1,e:'El texto expositivo presenta información objetiva; el argumentativo defiende una postura con argumentos.'},
+{a:'clect',q:'Texto: "El ruido excesivo no solo daña la audición, sino que también eleva el estrés y reduce la productividad." ¿Cuántas consecuencias del ruido se mencionan?',o:['1','2','3','4'],c:2,e:'Se mencionan: daño auditivo, aumento de estrés y reducción de productividad = 3 consecuencias.'},
+{a:'clect',q:'¿Qué se infiere de: "El candidato prometió bajar los impuestos, aunque su partido siempre los ha aumentado"?',o:['El candidato cumplirá su promesa','Existe contradicción entre la promesa y el historial del partido','Los impuestos no importan','El autor apoya al candidato'],c:1,e:'La palabra "aunque" introduce un contraste que implica que la promesa es contradictoria con el historial.'},
+{a:'clect',q:'Texto: "Los antibióticos deben tomarse hasta terminar el tratamiento, aunque los síntomas desaparezcan antes." ¿Cuál es el propósito?',o:['Narrar una experiencia médica','Dar instrucción o recomendación médica','Opinar sobre antibióticos','Describir síntomas de una infección'],c:1,e:'El texto tiene función prescriptiva/instructiva: indica qué debe hacerse en una situación.'},
+{a:'clect',q:'¿Qué tipo de texto es un artículo de opinión en un periódico?',o:['Narrativo','Descriptivo','Argumentativo','Instructivo'],c:2,e:'Un artículo de opinión defiende una postura con argumentos → texto argumentativo.'},
+{a:'clect',q:'Texto: "La ciudad duerme. Solo el viento habla con los faroles." ¿Qué figura literaria usa "la ciudad duerme"?',o:['Metáfora','Personificación','Hipérbole','Símil'],c:1,e:'Se atribuye a la ciudad (un objeto inanimado) la acción de dormir → personificación.'},
+{a:'clect',q:'¿Qué significa "inferir" en comprensión lectora?',o:['Copiar ideas del texto','Deducir información no dicha explícitamente','Resumir el texto','Criticar al autor'],c:1,e:'Inferir es extraer conclusiones o información implícita que no está escrita directamente en el texto.'},
+{a:'clect',q:'Un texto dice: "Las ventas cayeron un 40% en el tercer trimestre." ¿Qué tipo de información es esta?',o:['Una opinión','Un hecho verificable','Una inferencia','Una metáfora'],c:1,e:'Es un dato cuantificable y verificable → hecho, no opinión.'},
+{a:'clect',q:'¿Cuál es la función del párrafo de conclusión en un texto argumentativo?',o:['Presentar nuevos argumentos','Narrar eventos','Retomar la tesis y sintetizar los argumentos','Describir el tema'],c:2,e:'La conclusión cierra el texto retomando la tesis y sintetizando los argumentos presentados.'},
+{a:'clect',q:'Texto: "Más de la mitad de los estudiantes universitarios trabaja mientras estudia." ¿Qué se puede inferir?',o:['Los estudiantes no estudian','Muchos estudiantes tienen dificultades económicas','Trabajar mejora el rendimiento escolar','La universidad es gratuita'],c:1,e:'Si más de la mitad trabaja mientras estudia, es razonable inferir necesidades económicas como causa.'},
+{a:'clect',q:'¿Cuál es el antónimo de "escasez" en el contexto de recursos naturales?',o:['Abundancia','Deterioro','Consumo','Agotamiento'],c:0,e:'Escasez = falta de algo. Su antónimo es abundancia = exceso o mucha cantidad.'},
+{a:'clect',q:'En un texto sobre nutrición: "Los carbohidratos son la principal fuente de energía del cuerpo." ¿Qué tipo de oración es esta?',o:['Opinión personal','Hecho científico','Hipótesis','Predicción'],c:1,e:'Es un hecho respaldado por la ciencia nutricional, no una opinión ni predicción.'},
+{a:'clect',q:'¿Qué recurso usa el autor cuando escribe: "Era tan rápido que el viento lo envidiaba"?',o:['Metáfora','Hipérbole','Símil','Eufemismo'],c:1,e:'Exagera extraordinariamente la velocidad del personaje → hipérbole.'},
+{a:'clect',q:'¿Cuál de estos conectores indica consecuencia?',o:['Sin embargo','Aunque','Por lo tanto','A pesar de'],c:2,e:'"Por lo tanto" introduce una consecuencia o conclusión lógica. Los demás expresan contraste o concesión.'},
+{a:'clect',q:'Texto: "Se estima que para 2050 habrá más plástico que peces en el mar." ¿Cuál es el tono del texto?',o:['Optimista','Neutral','Alarmante','Cómico'],c:2,e:'La proyección negativa y la comparación dramática generan un tono de alarma o preocupación.'},
+{a:'clect',q:'¿Qué función tiene la pregunta retórica en un texto argumentativo?',o:['Pedir información al lector','Reflexionar o involucrar al lector sin esperar respuesta','Introducir datos estadísticos','Describir una secuencia'],c:1,e:'La pregunta retórica no espera respuesta real; su función es provocar reflexión o enfatizar un argumento.'},
+{a:'clect',q:'Un lector lee velozmente para localizar una fecha específica. Esta técnica se llama:',o:['Lectura profunda','Scanning','Skimming','Lectura crítica'],c:1,e:'Scanning es la técnica de búsqueda de información específica (fechas, nombres, datos) sin leer todo el texto.'},
+{a:'clect',q:'Texto: "El autor utiliza cifras alarmantes para convencer al lector de que el cambio es urgente." Esta oración describe:',o:['El tema del texto','La estrategia argumentativa del autor','La estructura del texto','El público del texto'],c:1,e:'Describe cómo el autor construye su argumento (estrategia retórica), no solo de qué trata.'},
+{a:'clect',q:'¿Cuál es la función del título en un texto informativo?',o:['Resumir todo el contenido','Anticipar el tema y atraer al lector','Dar la conclusión del texto','Presentar la opinión del autor'],c:1,e:'El título anticipa el tema y capta la atención, pero no resume todo el contenido ni da la conclusión.'},
+{a:'clect',q:'¿Qué tipo de lectura se usa para comprender el sentido global de un texto rápidamente?',o:['Scanning','Lectura silenciosa','Skimming','Lectura en voz alta'],c:2,e:'Skimming es leer para obtener la idea general, sin detenerse en cada detalle.'},
+{a:'clect',q:'¿Cuál de estas opciones es un sinónimo de "perspicaz"?',o:['Lento','Agudo o sagaz','Amable','Tímido'],c:1,e:'Perspicaz = que percibe o comprende con agudeza. Sinónimo: agudo, sagaz, astuto.'},
+{a:'clect',q:'En el texto: "El calentamiento global es una amenaza real, no una exageración." ¿Qué intención tiene el autor?',o:['Describir el clima','Refutar una idea contraria','Narrar un suceso','Dar instrucciones'],c:1,e:'El autor contrapone su posición ("amenaza real") a quienes la minimizan ("exageración") → refuta una postura opuesta.'},
+// ── REDACCIÓN INDIRECTA (30) ──
+{a:'rind',q:'¿Cuál oración tiene un error de concordancia?',o:['Los niños jugaron toda la tarde','La maestra explicó el tema claramente','Los documentos fueron revisada por el comité','Ella compró varios libros de historia'],c:2,e:'"documentos" (masculino plural) no concuerda con "revisada" (femenino singular). Correcto: "revisados".'},
+{a:'rind',q:'¿Cuál de las siguientes palabras está correctamente escrita?',o:['Huviese','Hubiese','Huvieze','Ubiese'],c:1,e:'"Hubiese" es el imperfecto de subjuntivo de "haber". Lleva h inicial y b (no v).'},
+{a:'rind',q:'Identifica el conector de contraste: "Estudió mucho; ___, reprobó el examen."',o:['Por lo tanto','Además','Sin embargo','En consecuencia'],c:2,e:'"Sin embargo" introduce un resultado inesperado respecto a lo anterior → contraste.'},
+{a:'rind',q:'¿Cuál oración usa correctamente la tilde diacrítica?',o:['El libro es de el','Tu casa es grande','Sé lo que hiciste','Solo quiero agua'],c:2,e:'"sé" (forma del verbo saber) lleva tilde para distinguirse de "se" (pronombre). Correcto.'},
+{a:'rind',q:'¿Cuál de las siguientes oraciones tiene un error de puntuación?',o:['Llegó tarde, por lo tanto, no entró.','Sin embargo no todo está perdido.','Era tarde; aun así siguieron.','Compró pan, leche y huevos.'],c:1,e:'"Sin embargo" es un conector que va seguido de coma. Correcto: "Sin embargo, no todo está perdido."'},
+{a:'rind',q:'¿Cuál opción usa correctamente "haber" vs "a ver"?',o:['Voy a ver si hay tiempo','Voy haber si hay tiempo','Va haber mucha gente','No puede a ver errores'],c:0,e:'"a ver" = "a" (preposición) + "ver" (verbo). "haber" es verbo auxiliar. "Voy a ver si hay tiempo" es correcto.'},
+{a:'rind',q:'¿Cuál es el error en: "Habían muchas personas en el evento"?',o:['No hay error','El verbo "haber" impersonal no se pluraliza','El sujeto debe ir antes del verbo','Falta la coma después de "personas"'],c:1,e:'El verbo "haber" impersonal (existencial) no tiene sujeto gramatical y no se pluraliza. Correcto: "Había muchas personas".'},
+{a:'rind',q:'¿Cuál palabra es un parónimo de "actitud"?',o:['Altitud','Aptitud','Beatitud','Latitud'],c:1,e:'Parónimos son palabras de sonido similar pero diferente significado. "Aptitud" (capacidad) y "actitud" (postura) son parónimos.'},
+{a:'rind',q:'¿Cuál opción completa correctamente?: "Los alumnos ___ esforzaron mucho."',o:['se','si','sé','ce'],c:0,e:'"se" es pronombre reflexivo (sin tilde). "Se esforzaron" = realizaron el esfuerzo sobre sí mismos.'},
+{a:'rind',q:'¿Cuál de las siguientes es una oración en voz pasiva?',o:['El doctor recetó el medicamento','El medicamento fue recetado por el doctor','El doctor se recetó el medicamento','El médico recetaba el medicamento'],c:1,e:'Voz pasiva: sujeto paciente + verbo "ser" + participio + "por" + agente. "El medicamento fue recetado por el doctor."'},
+{a:'rind',q:'¿Cuál es el plural correcto de "el análisis"?',o:['Los análisises','Los análisis','Los análisiss','Los analisises'],c:1,e:'Las palabras agudas/graves terminadas en "s" no cambian en plural. "El análisis → los análisis".'},
+{a:'rind',q:'¿Cuál oración tiene un pleonasmo (redundancia)?',o:['Subió al piso de arriba','El niño estaba solo en el parque','Ella llegó temprano al trabajo','El libro está sobre la mesa'],c:0,e:'"Subió al piso de arriba" es redundante: si se sube, es necesariamente hacia arriba. Pleonasmo evidente.'},
+{a:'rind',q:'Elige el conector correcto: "No solo estudia matemáticas, ___ también física."',o:['pero','sino que','sin embargo','aunque'],c:1,e:'"No solo... sino que también" es la correlación correcta para añadir un elemento más.'},
+{a:'rind',q:'¿Cuál oración usa correctamente "porque", "por qué" y "porqué"?',o:['"¿Por qué llegaste tarde? Porque tuve trabajo. El porqué no importa."','"¿Porqué llegaste tarde? Porque tuve trabajo."','"¿Por que llegaste tarde? Porque tuve trabajo."','"¿Por qué llegaste tarde? Porque tuve trabajo. El porque no importa."'],c:0,e:'"¿Por qué?" (pregunta), "porque" (causa), "el porqué" (sustantivo = la razón). La opción A usa los tres correctamente.'},
+{a:'rind',q:'¿Cuál es el error en: "La información que se les proporcionó a los alumnos fueron claras"?',o:['No hay error','El sujeto es "información" (singular), el verbo debe ser "fue"','Falta tilde en "información"','El pronombre "les" está mal usado'],c:1,e:'El sujeto real es "La información" (singular femenino) → el verbo debe concordar: "fue clara".'},
+{a:'rind',q:'¿Cuál de estas palabras es esdrújula y lleva tilde?',o:['Camión','Lápiz','Carmen','Facil'],c:1,e:'"Lápiz" es grave terminada en z, NO esdrújula. Espera: "lápiz" tiene el acento en la primera sílaba LA-piz → es grave con tilde por terminar en consonante diferente a n/s.'},
+{a:'rind',q:'¿Cuál oración contiene una oración subordinada adjetiva?',o:['Llegué tarde porque había tráfico','El libro que me prestaste es interesante','Estudia o repruebas','Aunque llueva, saldré'],c:1,e:'"que me prestaste" es una oración de relativo (adjetiva) que modifica a "el libro".'},
+{a:'rind',q:'¿Cuál es el uso correcto del punto y coma?',o:['Después de una enumeración simple','Para separar dos oraciones relacionadas pero independientes','Antes de una conjunción copulativa','Al final de un párrafo'],c:1,e:'El punto y coma separa oraciones que tienen relación semántica pero son gramaticalmente independientes.'},
+{a:'rind',q:'¿Cuál es el sinónimo más preciso de "efímero"?',o:['Importante','Pasajero o transitorio','Permanente','Antiguo'],c:1,e:'Efímero = que dura muy poco tiempo. Sinónimo: pasajero, fugaz, transitorio.'},
+{a:'rind',q:'Identifica el error: "Ella se lo dije claramente."',o:['No hay error','El pronombre "lo" sobra','El verbo "dije" no concuerda con "Ella" (3ª persona)','Falta coma'],c:2,e:'"Ella" es tercera persona → el verbo debe ser "dijo", no "dije" (primera persona).'},
+{a:'rind',q:'¿Cuál de estas oraciones usa correctamente los dos puntos?',o:['Compré: pan y leche.','Los planetas son: Mercurio, Venus, Tierra...','Llegó tarde: la reunión ya había terminado.','Me dijo: que vendría mañana.'],c:2,e:'Los dos puntos antes de una explicación o consecuencia son correctos. En la opción C explican la consecuencia de llegar tarde.'},
+{a:'rind',q:'¿Cuál es el antónimo de "prolijo"?',o:['Cuidadoso','Escueto o breve','Extenso','Complicado'],c:1,e:'Prolijo = excesivamente largo o detallado. Su antónimo es escueto/breve/conciso.'},
+{a:'rind',q:'¿Cuál oración está en estilo indirecto?',o:['"Voy al cine", dijo Juan.','Juan dijo que iba al cine.','Juan: "Voy al cine".','—Voy al cine —dijo Juan.'],c:1,e:'Estilo indirecto: se reporta lo dicho sin comillas, introducido por "que" y con cambio de tiempo verbal.'},
+{a:'rind',q:'¿Cuál palabra tiene la sílaba tónica mal identificada? (mayúscula = tónica)',o:['ca-FÉ','á-gil','re-LOJ','ár-bol'],c:2,e:'"reloj" es aguda: la sílaba tónica es "loj" (re-LOJ), no "re". Las otras están correctas.'},
+{a:'rind',q:'¿Cuál oración tiene un error de uso de mayúsculas?',o:['El presidente López viajó a Europa.','Estudiamos Química y Biología.','Nació el martes en la Ciudad de México.','El río Nilo es el más largo de África.'],c:1,e:'Los nombres de materias/asignaturas en uso general NO llevan mayúscula: "química y biología".'},
+{a:'rind',q:'¿Cuál es el uso correcto de "sino" vs "si no"?',o:['"No es rojo sino azul" y "Si no estudias, repruebas"','Ambas formas son intercambiables','Solo "sino" existe en español','"Si no" siempre va junto'],c:0,e:'"Sino" (conjunción adversativa) y "si no" (condicional negativa) tienen significados distintos. La opción A muestra el uso correcto de cada una.'},
+{a:'rind',q:'¿Cuál conector expresa adición o suma de ideas?',o:['Sin embargo','No obstante','Además','Aunque'],c:2,e:'"Además" agrega información nueva. Los demás son adversativos (sin embargo, no obstante) o concesivos (aunque).'},
+{a:'rind',q:'Elige la forma verbal correcta: "Cuando ___ los resultados, te avisaré."',o:['llegan','llegaron','lleguen','llegaban'],c:2,e:'En oraciones temporales referidas al futuro se usa el presente de subjuntivo: "cuando lleguen".'},
+{a:'rind',q:'¿Cuál de estas opciones tiene una cacofonía (sonido desagradable)?',o:['El cielo azul brilla','A Ana Ana dijo que no','La luna llena ilumina','Los niños juegan felices'],c:1,e:'"A Ana Ana dijo" tiene repetición cacofónica del sonido "ana". Es un error de estilo.'},
+{a:'rind',q:'¿Cuál es el error en "Han habido muchos accidentes este año"?',o:['No hay error','El participio "habido" no se usa con "han"','"Haber" en sentido existencial no se pluraliza; debe ser "Ha habido"','Falta tilde en "habido"'],c:2,e:'"Haber" existencial es impersonal y no tiene sujeto. No se pluraliza. Correcto: "Ha habido muchos accidentes".'},
+// ── PENSAMIENTO MATEMÁTICO (30) ──
+{a:'pmat',q:'Las raíces de x² − 5x + 6 = 0 son:',o:['2 y 4','1 y 6','2 y 3','3 y 4'],c:2,e:'(x−2)(x−3)=0 → x=2 o x=3.'},
+{a:'pmat',q:'¿Cuál es la pendiente de la recta que pasa por (1,2) y (3,6)?',o:['1','2','3','4'],c:1,e:'m = (6−2)/(3−1) = 4/2 = 2.'},
+{a:'pmat',q:'¿Cuánto es sen(30°)?',o:['√3/2','1/2','√2/2','1'],c:1,e:'sen(30°) = 1/2. Valor exacto fundamental.'},
+{a:'pmat',q:'La probabilidad de sacar un número par al lanzar un dado es:',o:['1/6','1/3','1/2','2/3'],c:2,e:'Pares: {2,4,6} = 3 casos favorables de 6. P = 3/6 = 1/2.'},
+{a:'pmat',q:'¿Cuántas combinaciones de 3 personas se pueden hacer de un grupo de 5?',o:['6','10','15','20'],c:1,e:'C(5,3) = 5!/(3!×2!) = 10.'},
+{a:'pmat',q:'Factoriza: x² − 9',o:['(x−3)²','(x+3)(x−3)','(x+9)(x−1)','(x−3)(x−3)'],c:1,e:'Diferencia de cuadrados: a²−b² = (a+b)(a−b). x²−9 = (x+3)(x−3).'},
+{a:'pmat',q:'¿Cuál es la distancia entre los puntos A(0,0) y B(3,4)?',o:['3','4','5','7'],c:2,e:'d = √(3²+4²) = √(9+16) = √25 = 5.'},
+{a:'pmat',q:'Si f(x) = 2x + 3, ¿cuánto es f(5)?',o:['10','13','16','25'],c:1,e:'f(5) = 2(5) + 3 = 10 + 3 = 13.'},
+{a:'pmat',q:'Resuelve el sistema: x + y = 7 y x − y = 3',o:['x=4, y=3','x=5, y=2','x=3, y=4','x=6, y=1'],c:1,e:'Sumando: 2x=10 → x=5. Sustituyendo: 5+y=7 → y=2.'},
+{a:'pmat',q:'¿Cuál es el área de un círculo con radio 7 cm? (π≈3.14)',o:['43.96 cm²','153.86 cm²','44 cm²','21.98 cm²'],c:1,e:'A = πr² = 3.14×49 = 153.86 cm².'},
+{a:'pmat',q:'¿Cuánto es log₁₀(1000)?',o:['2','3','4','100'],c:1,e:'log₁₀(1000) = log₁₀(10³) = 3.'},
+{a:'pmat',q:'¿Cuál es el vértice de la parábola f(x) = x² − 4x + 3?',o:['(2,−1)','(−2,1)','(2,3)','(0,3)'],c:0,e:'x_vértice = −b/2a = 4/2 = 2. f(2) = 4−8+3 = −1. Vértice: (2,−1).'},
+{a:'pmat',q:'¿Cuánto es tan(45°)?',o:['0','1/2','1','√3'],c:2,e:'tan(45°) = sen(45°)/cos(45°) = (√2/2)/(√2/2) = 1.'},
+{a:'pmat',q:'Un triángulo rectángulo tiene catetos de 5 y 12. ¿Cuánto mide la hipotenusa?',o:['13','17','√119','√60'],c:0,e:'c² = 5²+12² = 25+144 = 169 → c = √169 = 13.'},
+{a:'pmat',q:'¿Cuál es el dominio de f(x) = 1/(x−3)?',o:['Todos los reales','Todos excepto x=0','Todos excepto x=3','Solo x>0'],c:2,e:'El denominador no puede ser cero: x−3≠0 → x≠3. Dominio = ℝ − {3}.'},
+{a:'pmat',q:'¿Cuánto es 2⁵?',o:['10','16','32','64'],c:2,e:'2⁵ = 2×2×2×2×2 = 32.'},
+{a:'pmat',q:'La ecuación 2x + 3y = 12 pasa por el punto (0, y). ¿Cuánto vale y?',o:['2','3','4','6'],c:2,e:'2(0)+3y=12 → 3y=12 → y=4. La ordenada al origen es 4.'},
+{a:'pmat',q:'¿Cuántas permutaciones hay de las letras A, B, C tomadas de 2 en 2?',o:['3','6','9','12'],c:1,e:'P(3,2) = 3!/(3−2)! = 6. Las permutaciones son: AB,BA,AC,CA,BC,CB.'},
+{a:'pmat',q:'¿Cuál es el perímetro de un rectángulo con base 8 cm y altura 5 cm?',o:['13 cm','26 cm','40 cm','45 cm'],c:1,e:'P = 2(b+h) = 2(8+5) = 2×13 = 26 cm.'},
+{a:'pmat',q:'¿Cuánto es √(16/25)?',o:['4/5','4/25','2/5','16/5'],c:0,e:'√(16/25) = √16/√25 = 4/5.'},
+{a:'pmat',q:'Si cos(θ) = 3/5 y θ está en el primer cuadrante, ¿cuánto es sen(θ)?',o:['4/5','3/4','5/3','2/5'],c:0,e:'sen²+cos²=1 → sen²=1−9/25=16/25 → sen=4/5.'},
+{a:'pmat',q:'¿Cuál es el volumen de un cubo de arista 4 cm?',o:['16 cm³','48 cm³','64 cm³','96 cm³'],c:2,e:'V = a³ = 4³ = 64 cm³.'},
+{a:'pmat',q:'¿Cuánto es la raíz de la ecuación 3(x−2) = 2x + 1?',o:['5','6','7','8'],c:2,e:'3x−6 = 2x+1 → x = 7.'},
+{a:'pmat',q:'El discriminante de ax²+bx+c=0 es b²−4ac. Si es negativo, las raíces son:',o:['Dos reales distintas','Una raíz real doble','Dos raíces complejas (imaginarias)','No existe solución'],c:2,e:'Discriminante < 0 → √(negativo) → raíces complejas conjugadas.'},
+{a:'pmat',q:'¿Cuál es la mediana de {12, 7, 3, 15, 9, 6, 11}?',o:['9','7','11','10'],c:0,e:'Ordenados: 3,6,7,9,11,12,15. Valor central (4°) = 9.'},
+{a:'pmat',q:'Si P(A) = 0.4 y P(B) = 0.3 y son mutuamente excluyentes, ¿cuánto es P(A∪B)?',o:['0.12','0.7','0.58','1.2'],c:1,e:'Mutuamente excluyentes: P(A∪B) = P(A)+P(B) = 0.4+0.3 = 0.7.'},
+{a:'pmat',q:'¿Cuánto es (3x²y)(2xy³)?',o:['5x³y⁴','6x³y⁴','5x²y³','6x²y⁴'],c:1,e:'Coeficientes: 3×2=6. Exponentes: x²×x=x³. y×y³=y⁴. Resultado: 6x³y⁴.'},
+{a:'pmat',q:'¿Cuál es la ecuación de la recta con pendiente 3 que pasa por (0,−2)?',o:['y=3x+2','y=3x−2','y=−3x+2','y=2x−3'],c:1,e:'Forma pendiente-intersección: y = mx+b → y = 3x+(−2) = 3x−2.'},
+{a:'pmat',q:'¿Cuánto es el valor de x en: log₂(x) = 4?',o:['4','8','16','32'],c:2,e:'log₂(x)=4 → x = 2⁴ = 16.'},
+{a:'pmat',q:'¿Cuál es la varianza de {2, 4, 4, 4, 5, 5, 7, 9}?',o:['2','4','4.5','16'],c:1,e:'Media = 5. Suma de (xᵢ−5)² = 9+1+1+1+0+0+4+16 = 32. Varianza = 32/8 = 4.'},
+// ── INGLÉS (30) ──
+{a:'ingles',q:'Choose the correct verb form: "She ___ to school every day."',o:['go','goes','is going','gone'],c:1,e:'"She" is third person singular → add -s to the verb in simple present: "goes".'},
+{a:'ingles',q:'Which sentence is in the Past Perfect tense?',o:['She was studying','She had finished before he arrived','She finished the exam','She has studied all week'],c:1,e:'Past Perfect = had + past participle. "She had finished" describes an action completed before another past action.'},
+{a:'ingles',q:'Complete: "If it ___ tomorrow, we will cancel the trip."',o:['rain','rains','rained','had rained'],c:1,e:'First Conditional (real future possibility): If + Present Simple, will + base verb. "If it rains..."'},
+{a:'ingles',q:'Change to passive: "The scientist discovered a new species."',o:['A new species discovered by the scientist','A new species was discovered by the scientist','The scientist was discovered a new species','A new species has discovered by the scientist'],c:1,e:'Passive: Object + was/were + past participle + by + agent. "A new species was discovered by the scientist."'},
+{a:'ingles',q:'Which word best completes the sentence? "The project was delayed ___ bad weather."',o:['because','due to','so','although'],c:1,e:'"Due to" is followed by a noun phrase (bad weather). "Because" needs a clause (because the weather was bad).'},
+{a:'ingles',q:'What does "nevertheless" mean?',o:['As a result','In addition','However/despite this','For example'],c:2,e:'"Nevertheless" means "despite what was just said" — it introduces a contrasting idea. Synonym: however, nonetheless.'},
+{a:'ingles',q:'Choose the correct modal: "You ___ wear a seatbelt. It\'s the law."',o:['might','could','must','would'],c:2,e:'"Must" expresses obligation or legal requirement. It is the strongest modal for rules.'},
+{a:'ingles',q:'Which sentence contains a relative clause?',o:['She studied hard and passed.','The book that I read was excellent.','She likes reading and writing.','He will come if he can.'],c:1,e:'"that I read" is a relative (adjective) clause modifying "the book".'},
+{a:'ingles',q:'"I\'m exhausted." — Choose the best response:',o:['"Me too, I slept well."','"Sorry to hear that. You should rest."','"That\'s funny."','"Do you like pizza?"'],c:1,e:'Expressing sympathy and giving advice is the appropriate response to someone saying they are exhausted.'},
+{a:'ingles',q:'What is the plural of "analysis"?',o:['analysises','analysiss','analyses','analysis'],c:2,e:'Words ending in -is (thesis, crisis, basis) form their plural by changing -is to -es: analysis → analyses.'},
+{a:'ingles',q:'Choose the correct preposition: "She has been working here ___ 2018."',o:['for','since','during','from'],c:1,e:'"Since" is used with a specific point in time (2018). "For" is used with a duration (for 5 years).'},
+{a:'ingles',q:'Which word is a synonym of "abundant"?',o:['Scarce','Plentiful','Tiny','Empty'],c:1,e:'"Abundant" means more than enough. Synonym: plentiful, ample, copious.'},
+{a:'ingles',q:'Complete: "By the time she arrives, I ___ the dinner."',o:['will finish','finish','will have finished','finished'],c:2,e:'Future Perfect: "will have + past participle" describes an action completed before a future point in time.'},
+{a:'ingles',q:'What is the correct question tag for: "She works here, ___?"',o:['does she?','doesn\'t she?','isn\'t she?','did she?'],c:1,e:'Positive statement → negative tag. "works" (simple present) → "doesn\'t she?"'},
+{a:'ingles',q:'"Look up" in a dictionary means to:',o:['Look at something above you','Search for information','Ignore something','Feel better'],c:1,e:'"Look up" is a phrasal verb meaning to search for information (in a dictionary, online, etc.).'},
+{a:'ingles',q:'Which sentence correctly uses the Present Perfect?',o:['I have went to Paris last year','She has lived here since 2015','They have study English for years','He has go to the store'],c:1,e:'"Has lived" = has + past participle. Correct use with "since" (specific starting point).'},
+{a:'ingles',q:'Choose the correct reported speech: He said, "I am tired."',o:['He said that he is tired','He said that he was tired','He said that I was tired','He told that he was tired'],c:1,e:'Reported speech: present → past (backshift). "am" → "was". "He said that he was tired."'},
+{a:'ingles',q:'What does "albeit" mean?',o:['Therefore','Although/even though','Moreover','Unless'],c:1,e:'"Albeit" is a formal conjunction meaning "although" or "even though". Common in academic writing.'},
+{a:'ingles',q:'Which sentence has correct subject-verb agreement?',o:['The team are playing well','Neither of the students have finished','Each of the children has a book','The data is collected by the scientists'],c:2,e:'"Each" is singular → "has". "Neither" takes singular: "has finished". "Data" is technically plural.'},
+{a:'ingles',q:'Choose the best connector: "She studied all night; ___, she failed the exam."',o:['therefore','moreover','nevertheless','consequently'],c:2,e:'"Nevertheless" introduces a result that contradicts what was expected. Despite studying, she failed.'},
+{a:'ingles',q:'"Make" or "do"? "Can you ___ me a favor?"',o:['do','make','have','take'],c:1,e:'"Make a favor" is incorrect. Correct: "do me a favor". "Do" is used with tasks/favors; "make" with creating things.'},
+{a:'ingles',q:'Which word correctly fills the blank? "The ___ of the agreement surprised everyone."',o:['announce','announced','announcement','announcing'],c:2,e:'After "The" (article) we need a noun. "Announcement" is the noun form of "announce".'},
+{a:'ingles',q:'Choose the correct conditional: "If I ___ you, I would apologize."',o:['am','was','were','be'],c:2,e:'2nd Conditional with "if I were you" is a fixed expression. "Were" is used for all persons in hypothetical situations.'},
+{a:'ingles',q:'"She gave up smoking last year." "Give up" means:',o:['Start doing something','Stop doing something permanently','Continue doing something','Enjoy doing something'],c:1,e:'"Give up" = stop doing something permanently or with effort. Common phrasal verb.'},
+{a:'ingles',q:'Which sentence uses "despite" correctly?',o:['Despite she was tired, she kept working','Despite being tired, she kept working','Despite of being tired, she kept working','Despite that she was tired'],c:1,e:'"Despite" + gerund/noun phrase (no subject or "of"). "Despite being tired" is correct.'},
+{a:'ingles',q:'What tense is: "She has been studying for three hours"?',o:['Present Perfect Simple','Past Continuous','Present Perfect Continuous','Past Perfect'],c:2,e:'Present Perfect Continuous = has/have + been + -ing. Used for ongoing activities from past to present.'},
+{a:'ingles',q:'"Frugal" most closely means:',o:['Generous','Careless','Economical with money','Brave'],c:2,e:'"Frugal" means careful with money and resources, not wasteful. Synonym: thrifty, economical.'},
+{a:'ingles',q:'Choose the correct article: "___ Eiffel Tower is in Paris."',o:['A','An','The','No article'],c:2,e:'"The" is used with unique, specific landmarks and geographical features. "The Eiffel Tower".'},
+{a:'ingles',q:'Which sentence uses the correct comparative form?',o:['She is more tall than her sister','This book is more better than that one','Today is hotter than yesterday','The exam was more hardest than expected'],c:2,e:'"Hot" is a one-syllable adjective → add "-er": hotter. Double the consonant before -er.'},
+{a:'ingles',q:'What does "to elaborate on something" mean?',o:['To ignore a topic','To explain something in more detail','To argue against something','To summarize briefly'],c:1,e:'"Elaborate on" = give more details or explanation about something. Common academic expression.'}
+];
+</script>
+<script>
+/* ════════════════════════════════════════════════
+   HOJA DE FÓRMULAS
+════════════════════════════════════════════════ */
+const FORMULAS = [
+  {title:'Aritmética General',color:'var(--blue)',bg:'rgba(91,143,255,.12)',icon:'N',
+   items:[{l:'Porcentaje',f:'%X = (parte/total) × 100'},{l:'Aumento',f:'nuevo = orig × (1 + r/100)'},{l:'Disminución',f:'nuevo = orig × (1 − r/100)'},{l:'Interés simple',f:'I = C × r × t'},{l:'Regla de tres',f:'a/b = c/x → x = bc/a'},{l:'MCM · MCD',f:'MCM × MCD = a × b'}]},
+  {title:'Potencias y Raíces',color:'var(--blue)',bg:'rgba(91,143,255,.12)',icon:'P',
+   items:[{l:'Producto',f:'aⁿ × aᵐ = aⁿ⁺ᵐ'},{l:'Cociente',f:'aⁿ ÷ aᵐ = aⁿ⁻ᵐ'},{l:'Potencia de potencia',f:'(aⁿ)ᵐ = aⁿˣᵐ'},{l:'Exp. negativo',f:'a⁻ⁿ = 1/aⁿ'},{l:'Raíz como exp.',f:'ⁿ√a = a^(1/n)'}]},
+  {title:'Cinemática',color:'var(--teal)',bg:'rgba(45,212,191,.10)',icon:'M',
+   items:[{l:'Velocidad final',f:'v = v₀ + at'},{l:'Posición',f:'x = v₀t + ½at²'},{l:'Velocidad²',f:'v² = v₀² + 2ax'},{l:'MRU',f:'x = v·t'},{l:'Caída libre',f:'g ≈ 9.8 m/s²'}]},
+  {title:'Energía y Trabajo',color:'var(--teal)',bg:'rgba(45,212,191,.10)',icon:'E',
+   items:[{l:'Trabajo',f:'W = F·d·cos(θ) [J]'},{l:'En. cinética',f:'Ec = ½mv²'},{l:'En. potencial',f:'Ep = mgh'},{l:'Potencia',f:'P = W/t [W]'},{l:'Rendimiento',f:'η = E_útil/E_total'}]},
+  {title:'Termodinámica',color:'var(--teal)',bg:'rgba(45,212,191,.10)',icon:'T',
+   items:[{l:'Kelvin',f:'K = °C + 273.15'},{l:'Fahrenheit',f:'°F = (9/5)°C + 32'},{l:'Calor',f:'Q = m·c·ΔT'},{l:'Calor latente',f:'Q = m·L'},{l:'1ª Ley termo.',f:'ΔU = Q − W'}]},
+  {title:'Electricidad',color:'var(--teal)',bg:'rgba(45,212,191,.10)',icon:'⚡',
+   items:[{l:'Ley de Ohm',f:'V = I·R'},{l:'Potencia',f:'P = V·I = I²R = V²/R'},{l:'Circuito serie',f:'R_t = R₁ + R₂ + ...'},{l:'Circuito paralelo',f:'1/R_t = 1/R₁ + 1/R₂ + ...'}]},
+  {title:'Ondas',color:'var(--teal)',bg:'rgba(45,212,191,.10)',icon:'~',
+   items:[{l:'Velocidad de onda',f:'v = f × λ'},{l:'Período',f:'T = 1/f'},{l:'Sonido en aire',f:'v ≈ 340 m/s'},{l:'Luz en vacío',f:'c ≈ 3×10⁸ m/s'},{l:'Snell',f:'n₁·sen(θ₁)=n₂·sen(θ₂)'}]},
+  {title:'Álgebra',color:'var(--purple)',bg:'rgba(167,139,250,.10)',icon:'A',
+   items:[{l:'Fórmula cuadrática',f:'x = (−b ± √(b²−4ac))/2a'},{l:'Dif. cuadrados',f:'a²−b² = (a+b)(a−b)'},{l:'TCP',f:'(a±b)² = a²±2ab+b²'},{l:'Discriminante',f:'Δ = b²−4ac'}]},
+  {title:'Geometría Analítica',color:'var(--purple)',bg:'rgba(167,139,250,.10)',icon:'G',
+   items:[{l:'Distancia',f:'d=√((x₂−x₁)²+(y₂−y₁)²)'},{l:'Pendiente',f:'m=(y₂−y₁)/(x₂−x₁)'},{l:'Recta',f:'y = mx + b'},{l:'Circunferencia',f:'(x−h)²+(y−k)²=r²'}]},
+  {title:'Trigonometría',color:'var(--purple)',bg:'rgba(167,139,250,.10)',icon:'T',
+   items:[{l:'Identidad pitagórica',f:'sen²θ + cos²θ = 1'},{l:'Tangente',f:'tan θ = sen θ/cos θ'},{l:'Ley de senos',f:'a/senA = b/senB = c/senC'},{l:'Ley de cosenos',f:'c²=a²+b²−2ab·cosC'},{l:'Valores 30/45/60°',f:'sen30=1/2 cos30=√3/2\nsen45=cos45=√2/2\nsen60=√3/2 cos60=1/2'}]},
+  {title:'Probabilidad y Conteo',color:'var(--amber)',bg:'rgba(245,158,11,.10)',icon:'P',
+   items:[{l:'Combinaciones',f:'C(n,r)=n!/(r!(n−r)!)'},{l:'Permutaciones',f:'P(n,r) = n!/(n−r)!'},{l:'P. clásica',f:'P(A) = favorables/total'},{l:'Suma',f:'P(A∪B)=P(A)+P(B)−P(A∩B)'},{l:'Multiplicación',f:'P(A∩B)=P(A)×P(B|A)'}]},
+  {title:'Estadística',color:'var(--amber)',bg:'rgba(245,158,11,.10)',icon:'S',
+   items:[{l:'Media',f:'x̄ = Σxᵢ / n'},{l:'Varianza',f:'σ²=Σ(xᵢ−x̄)²/n'},{l:'Desv. estándar',f:'σ = √(varianza)'},{l:'Rango',f:'R = x_max − x_min'}]},
+  {title:'Geometría — Áreas',color:'var(--pink)',bg:'rgba(244,114,182,.10)',icon:'Á',
+   items:[{l:'Triángulo',f:'A = ½bh'},{l:'Rectángulo',f:'A = b×h'},{l:'Círculo',f:'A = πr²'},{l:'Trapecio',f:'A = ½(B+b)×h'},{l:'Paralelogramo',f:'A = b×h'}]},
+  {title:'Geometría — Volúmenes',color:'var(--pink)',bg:'rgba(244,114,182,.10)',icon:'V',
+   items:[{l:'Cubo',f:'V = a³'},{l:'Cilindro',f:'V = πr²h'},{l:'Esfera',f:'V = (4/3)πr³'},{l:'Cono',f:'V = (1/3)πr²h'},{l:'Prisma',f:'V = Área_base × h'}]},
+];
+
+/* ════════════════════════════════════════════════
+   STATE & CONFIG
+════════════════════════════════════════════════ */
+const MOD_COLORS = {disc1:'var(--blue)',disc2:'var(--teal)',clect:'var(--amber)',rind:'var(--pink)',pmat:'var(--purple)',ingles:'var(--coral)'};
+const MOD_BG = {disc1:'rgba(91,143,255,.12)',disc2:'rgba(45,212,191,.10)',clect:'rgba(245,158,11,.10)',rind:'rgba(244,114,182,.10)',pmat:'rgba(167,139,250,.10)',ingles:'rgba(248,113,113,.10)'};
+const MOD_LABELS = {disc1:'Disciplinar 1',disc2:'Disciplinar 2',clect:'Comp. Lectora',rind:'Redacción',pmat:'Pens. Mat.',ingles:'Inglés'};
+const LETTERS = ['A','B','C','D'];
+
+let guiaModule = 'disc1';
+let ejModule = 'all';
+let quizModule = 'all';
+let quizSel = {};
+let quizDone = false;
+let quizCurrent = [];
+
+/* ════════════════════════════════════════════════
+   NAVIGATION
+════════════════════════════════════════════════ */
+function go(id) {
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.nt').forEach(t=>t.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  const ids=['home','guia','ejercicios','simulacro','formulas'];
+  const i=ids.indexOf(id);
+  if(i>=0) document.querySelectorAll('.nt')[i].classList.add('on');
+  window.scrollTo(0,0);
+}
+function goGuia(mod){go('guia');const pills=document.querySelectorAll('#gpills .pill');const mods=['disc1','disc2','clect','rind','pmat','ingles'];const i=mods.indexOf(mod);if(i>=0)setGuia(mod,pills[i]);}
+
+/* ════════════════════════════════════════════════
+   GUÍA RENDER
+════════════════════════════════════════════════ */
+function setGuia(mod,el){
+  guiaModule=mod;
+  document.querySelectorAll('#gpills .pill').forEach(p=>{p.classList.remove('on');p.style.background='';});
+  el.classList.add('on'); el.style.background=MOD_COLORS[mod];
+  renderGuia();
+}
+function renderGuia(){
+  const m=GUIDE[guiaModule];
+  document.getElementById('guia-body').innerHTML=m.topics.map(t=>`
+    <div class="tcrd">
+      <div class="thead" onclick="tgl(this)">
+        <div class="ticon" style="background:${MOD_BG[guiaModule]};color:${MOD_COLORS[guiaModule]}">${t.icon}</div>
+        <div class="ttxt"><div class="ttitle">${t.title}</div><div class="tmeta">${t.meta}</div></div>
+        <div class="tchev">▼</div>
+      </div>
+      <div class="tbody">
+        <div class="stitle">Conceptos clave</div>
+        <ul class="clist">${t.concepts.map(c=>`<li>${c}</li>`).join('')}</ul>
+        ${t.formula?`<div class="fblk"><div class="flbl">Fórmulas</div><div class="ftxt">${t.formula.replace(/\n/g,'<br>')}</div></div>`:''}
+        ${t.tip?`<div class="tip"><b>Consejo EXANI</b>${t.tip}</div>`:''}
+      </div>
+    </div>`).join('');
+}
+function tgl(hd){const bd=hd.nextElementSibling,ch=hd.querySelector('.tchev'),op=bd.classList.toggle('op');ch.classList.toggle('op',op);}
+
+/* ════════════════════════════════════════════════
+   EJERCICIOS RENDER
+════════════════════════════════════════════════ */
+function setEj(mod,el){
+  ejModule=mod;
+  document.querySelectorAll('#epills .pill').forEach(p=>{p.classList.remove('on');p.style.background='';});
+  el.classList.add('on'); el.style.background='var(--blue2)';
+  renderEj();
+}
+function renderEj(){
+  const list=ejModule==='all'?EXERCISES:EXERCISES.filter(e=>e.area===ejModule);
+  document.getElementById('ej-body').innerHTML=list.length===0?'<p style="color:var(--tx3);text-align:center;padding:20px">No hay ejercicios para este filtro aún.</p>':
+  list.map((e,i)=>`
+    <div class="ecrd">
+      <div class="ehead">
+        <div class="enum" style="background:${MOD_BG[e.area]};color:${MOD_COLORS[e.area]}">${i+1}</div>
+        <div class="eq">${e.q}</div>
+        <button class="ebtn" onclick="tglEj(this)">Solución</button>
+      </div>
+      <div class="ebody">
+        ${e.steps.map(s=>`<div class="paso"><div class="plbl">${s.l}</div>${s.t?`<div class="ptxt">${s.t}</div>`:''}<div class="pf">${s.f.replace(/\n/g,'<br>')}</div></div>`).join('')}
+        <div class="abadge">✓ ${e.ans}</div>
+      </div>
+    </div>`).join('');
+}
+function tglEj(btn){const bd=btn.closest('.ecrd').querySelector('.ebody');const op=bd.classList.toggle('op');btn.textContent=op?'Ocultar':'Solución';}
+
+/* ════════════════════════════════════════════════
+   SIMULACRO
+════════════════════════════════════════════════ */
+function setQuiz(mod,el){
+  quizModule=mod; quizSel={}; quizDone=false;
+  document.querySelectorAll('#qpills .pill').forEach(p=>{p.classList.remove('on');p.style.background='';});
+  el.classList.add('on'); el.style.background='var(--blue2)';
+  renderQuiz();
+}
+function renderQuiz(){
+  quizCurrent=quizModule==='all'?QUESTIONS:QUESTIONS.filter(q=>q.a===quizModule);
+  document.getElementById('qt').textContent=quizCurrent.length;
+  document.getElementById('quiz-body').innerHTML=quizCurrent.map((q,i)=>`
+    <div class="qcrd" id="qc${i}">
+      <div class="qtag">
+        <span class="qnum">Pregunta ${i+1}/${quizCurrent.length}</span>
+        <span class="qbadge" style="background:${MOD_BG[q.a]};color:${MOD_COLORS[q.a]}">${MOD_LABELS[q.a]}</span>
+      </div>
+      <div class="qtxt">${q.q}</div>
+      <div class="opts">${q.o.map((o,j)=>`
+        <div class="opt" id="opt${i}${j}" onclick="pick(${i},${j})">
+          <div class="ol">${LETTERS[j]}</div><span>${o}</span>
+        </div>`).join('')}
+      </div>
+      <div class="expl" id="exp${i}">${q.e}</div>
+    </div>`).join('');
+  updateStats();
+}
+function pick(qi,oi){
+  if(quizDone)return;
+  document.querySelectorAll(`#qc${qi} .opt`).forEach(o=>o.classList.remove('sel'));
+  document.getElementById(`opt${qi}${oi}`).classList.add('sel');
+  quizSel[qi]=oi;
+  updateStats();
+}
+function updateStats(){
+  const ans=Object.keys(quizSel).length;
+  const cor=Object.entries(quizSel).filter(([i,v])=>quizCurrent[i]&&v===quizCurrent[i].c).length;
+  document.getElementById('qa').textContent=ans;
+  document.getElementById('qc').textContent=cor;
+  document.getElementById('qw').textContent=ans-cor;
+  const pct=quizCurrent.length?Math.round(ans/quizCurrent.length*100):0;
+  document.getElementById('qp').style.width=pct+'%';
+}
+function submitQ(){
+  if(quizDone)return; quizDone=true;
+  let cor=0,wrong=0,skip=0;
+  const modScores={};
+  quizCurrent.forEach((q,i)=>{
+    const u=quizSel[i];
+    if(!modScores[q.a])modScores[q.a]={c:0,t:0};
+    modScores[q.a].t++;
+    [0,1,2,3].forEach(j=>{
+      const el=document.getElementById(`opt${i}${j}`);if(!el)return;
+      el.classList.add('disabled');
+      if(j===q.c)el.classList.add(u===j?'ok':'shw');
+      else if(u===j)el.classList.add('ng');
+    });
+    document.getElementById(`exp${i}`).classList.add('op');
+    if(u===q.c){cor++;modScores[q.a].c++;}
+    else if(u===undefined)skip++;
+    else wrong++;
+  });
+  updateStats();
+  // Show result
+  const t=quizCurrent.length,pct=Math.round(cor/t*100);
+  const emoji=pct>=80?'🏆':pct>=60?'👍':pct>=40?'📚':'💪';
+  const color=pct>=80?'var(--green)':pct>=60?'var(--teal)':pct>=40?'var(--amber)':'var(--coral)';
+  const msg=pct>=80?'¡Excelente! Dominas los contenidos del EXANI-II. Estás muy bien preparado.':
+             pct>=60?'Buen desempeño. Repasa los módulos donde fallaste más y vuelve a intentarlo.':
+             pct>=40?'Vas por buen camino. Dedica más tiempo a la guía y ejercicios de cada módulo.':
+             'Sigue adelante. Revisa la guía completa y practica los ejercicios antes del simulacro.';
+  document.getElementById('re').textContent=emoji;
+  document.getElementById('rs').textContent=`${cor} / ${t}`;
+  document.getElementById('rp').textContent=`${pct}% de aciertos`;
+  document.getElementById('rbf').style.cssText=`background:${color};width:${pct}%`;
+  document.getElementById('rb-c').textContent=cor;
+  document.getElementById('rb-w').textContent=wrong;
+  document.getElementById('rb-s').textContent=skip;
+  document.getElementById('rmsg').textContent=msg;
+  // Module breakdown
+  const modNames={disc1:'Disciplinar 1',disc2:'Disciplinar 2',clect:'Lectora',rind:'Redacción',pmat:'Matemático',ingles:'Inglés'};
+  document.getElementById('rmod-list').innerHTML=Object.entries(modScores).map(([k,v])=>{
+    const p=Math.round(v.c/v.t*100);
+    const c=p>=70?'var(--green)':p>=50?'var(--amber)':'var(--coral)';
+    return `<div class="rmod-row"><span class="rmod-name">${modNames[k]||k}</span><span class="rmod-score" style="color:${c}">${v.c}/${v.t} (${p}%)</span></div>`;
+  }).join('');
+  document.getElementById('overlay').classList.add('op');
+}
+function resetQ(){
+  quizSel={}; quizDone=false;
+  document.getElementById('overlay').classList.remove('op');
+  renderQuiz();
+  window.scrollTo(0,0);
+}
+function closeOverlay(e){if(!e||e.target===document.getElementById('overlay'))document.getElementById('overlay').classList.remove('op');}
+
+/* ════════════════════════════════════════════════
+   FÓRMULAS RENDER
+════════════════════════════════════════════════ */
+function renderFormulas(){
+  document.getElementById('fgrid').innerHTML=FORMULAS.map(f=>`
+    <div class="fcrd">
+      <div class="fctitle"><div class="fcicon" style="background:${f.bg};color:${f.color}">${f.icon}</div>${f.title}</div>
+      <ul class="flist">${f.items.map(it=>`<li><b>${it.l}</b><code>${it.f}</code></li>`).join('')}</ul>
+    </div>`).join('');
+}
+
+/* ════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════ */
+setTimeout(()=>{
+  document.getElementById('splash').classList.add('out');
+  document.getElementById('app').classList.add('show');
+  renderGuia(); renderEj(); renderQuiz(); renderFormulas();
+},1900);
+</script>
+</body>
+</html>
